@@ -1,0 +1,35 @@
+/*
+ * d3d8_ver.rc - Win32 PE32 VS_VERSION_INFO resource for GlassXP D3D8.DLL.
+ *
+ * Pure data resource (.rsrc) reporting DirectX 8.1-compatible version fields
+ * (4.08.01.0881) with zero additional code or DLL imports.
+ */
+#include <winver.h>
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 4,8,1,881
+ PRODUCTVERSION 4,8,1,881
+ FILEFLAGSMASK 0x3fL
+ FILEFLAGS 0x0L
+ FILEOS VOS__WINDOWS32
+ FILETYPE VFT_DLL
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904E4"
+        BEGIN
+            VALUE "CompanyName", "GlassXP\0"
+            VALUE "FileDescription", "GlassXP Direct3D 8\0"
+            VALUE "FileVersion", "4.08.01.0881\0"
+            VALUE "InternalName", "D3D8.DLL\0"
+            VALUE "OriginalFilename", "D3D8.DLL\0"
+            VALUE "ProductName", "GlassXP Direct3D 8\0"
+            VALUE "ProductVersion", "4.08.01.0881\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1252
+    END
+END

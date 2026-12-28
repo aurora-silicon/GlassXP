@@ -1,0 +1,25 @@
+LIBRARY VIDEOPRT.SYS
+EXPORTS
+VideoPortCompareMemory
+VideoPortDebugPrint
+VideoPortFreeDeviceBase
+VideoPortGetAccessRanges
+VideoPortGetBusData
+VideoPortGetDeviceBase
+VideoPortGetRegistryParameters
+VideoPortInitialize
+VideoPortInt10
+VideoPortLogError
+VideoPortMapMemory
+VideoPortMoveMemory
+VideoPortReadPortUchar
+VideoPortReadPortUlong
+VideoPortReadPortUshort
+VideoPortSetRegistryParameters
+VideoPortUnmapMemory
+VideoPortVerifyAccessRanges
+VideoPortWritePortUchar
+VideoPortWritePortUlong
+VideoPortWritePortUshort
+VideoPortZeroDeviceMemory
+VideoPortZeroMemory

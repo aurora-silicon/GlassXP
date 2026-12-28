@@ -1,0 +1,355 @@
+--- a/AuroraCsmMachine.h
++++ b/AuroraCsmMachine.h
+@@ -965,6 +965,11 @@
+   // Multi-vCPU SMP state (vCPU 0 = embedded Cpu/Lapic/Jit; APs 1..N-1 in ApVcpus)
+   CSM_U32           GxpWorkers;  // PSCI workers, excluding BSP
+   CSM_U32           GxpCooling;
++  CSM_U64           GxpWindow;
++  CSM_U32           GxpInBurst;
++  CSM_U32           GxpPeakBurst;
++  CSM_U32           GxpBudget;
++  CSM_U64           GxpEpochNs;
+   CSM_U32           NumVcpus;
+   void              *ApVcpus;      // CSM_AP_VCPU[CSM_MAX_VCPUS - 1]
+   volatile CSM_U32  DevLockOwner;  // Re-entrant spinlock owner (VcpuId + 1, or 0 = unlocked)
+@@ -991,6 +996,10 @@
+   volatile CSM_U32 SipiVector;     // Pending SIPI vector (CS = Vec << 8, IP = 0)
+   volatile CSM_U32 PendingNmi;
+   volatile CSM_U32 HostOnline;     // 1 while host AP thread / PSCI core is active
++  CSM_U64          GxpCounterOffset;
++  CSM_U32          GxpShort;
++  CSM_U64          GxpHaltWaits;
++  CSM_U64          GxpBudgetWaits;
+ } CSM_AP_VCPU;
+ 
+ static inline CSM_AP_VCPU *CsmGetApVcpu(CSM_MACHINE *M, CSM_U32 VcpuId) {
+--- a/AuroraCsmCore.c
++++ b/AuroraCsmCore.c
+@@ -543,9 +543,44 @@
+   }
+ }
+ 
++// One physical owner per CPU. The BSP keeps device service on a P core.
++// All APs can execute together. Limit the wall time of their work rather
++// than delaying the one CPU holding a guest spin lock for an entire rotation.
++// Publish a generation and duration in one store. Each AP measures locally:
++// counter offsets during USB boot can differ, so never send absolute times.
++// Missed windows never accumulate. New epochs also service HLT timers.
++static void
++GxpAdmitWorkers(CSM_MACHINE *M, CSM_U64 NowNs)
++{
++  const CSM_U64 WindowNs = 500000ULL;
++  if (!M->GxpWorkers || NowNs - M->GxpEpochNs < WindowNs) return;
++  M->GxpEpochNs = NowNs;
++  // Give every AP a minimum share, including newly woken cores. Lend
++  // spare time to CPUs that used a full burst or entered user mode.
++  // Interrupt-heavy idle loops do not predict sustained demand.
++  CSM_U32 Mask = 0, Ready = 0;
++  for (CSM_U32 I = 1; I <= M->GxpWorkers; ++I) {
++    CSM_AP_VCPU *Ap = CsmGetApVcpu(M, I);
++    if (__atomic_load_n(&Ap->State, __ATOMIC_ACQUIRE) == CSM_AP_RUNNING &&
++        !__atomic_load_n(&Ap->GxpShort, __ATOMIC_ACQUIRE)) {
++      Mask |= 1u << I;
++      ++Ready;
++    }
++  }
++  CSM_U64 Floor = WindowNs / M->GxpWorkers;
++  CSM_U64 Duration = Ready ? Floor + WindowNs * (M->GxpBudget - 1u) / Ready : Floor;
++  if (Duration > WindowNs) Duration = WindowNs;
++  CSM_U64 Epoch = (__atomic_load_n(&M->GxpWindow, __ATOMIC_RELAXED) >> 40) + 1u;
++  // One coherent snapshot: 24-bit generation, 16-bit mask, 24-bit duration.
++  CSM_U64 Window = (Epoch << 40) | ((CSM_U64)Mask << 24) | Duration;
++  __atomic_store_n(&M->GxpWindow, Window, __ATOMIC_RELEASE);
++  CsmWakeEvent();
++}
++
+ static void
+ CorePollInputAndPresent(CSM_MACHINE *M, CSM_U64 NowNs, CSM_BOOL Force)
+ {
++  GxpAdmitWorkers(M, NowNs);
+   static const CSM_U64 kInputPollIntervalNs = 4000000ULL;   // 250 Hz low-latency trackpad/keyboard
+   extern unsigned g9_panel_rate(void);
+   // Synchronous four-plane readback exceeds the panel period during NT boot.
+@@ -604,7 +639,9 @@
+       break;
+     }
+ 
+-    CSM_U32 Budget = (M->NumVcpus > 1u) ? 16384u : kBurstInsns;
++    // Poll the worker windows and BSP device requests before a slow
++    // interpreter burst can consume several whole scheduling windows.
++    CSM_U32 Budget = (M->NumVcpus > 1u) ? 2048u : kBurstInsns;
+     if (M->G9.width && Budget > 1024u) Budget = 1024u;
+     if (M->MaxSteps > 0ULL) {
+       CSM_U64 Rem = M->MaxSteps - M->Cpu.InsnCount;
+@@ -803,6 +840,12 @@
+   // worker, without sharing register, TLB, interrupt or timer state.
+   CSM_U32 Stride = M->GxpWorkers ? M->GxpWorkers : M->NumVcpus - 1u;
+   CSM_U32 SeenSipi[CSM_MAX_VCPUS] = {0};
++  CSM_U64 LastTick = 0, LocalWindow = 0, StartNs = 0;
++  CSM_BOOL Demand = CSM_FALSE;
++  CSM_U64 Physical, Virtual;
++  __asm__ volatile ("mrs %0, cntvct_el0" : "=r"(Virtual));
++  __asm__ volatile ("mrs %0, cntpct_el0" : "=r"(Physical));
++  Ap->GxpCounterOffset = Physical - Virtual;
+   __atomic_store_n(&Ap->HostOnline, 1u, __ATOMIC_RELEASE);
+   while (__atomic_load_n(&M->Running, __ATOMIC_ACQUIRE)) {
+     CSM_BOOL Busy = CSM_FALSE, Scheduled = CSM_FALSE;
+@@ -822,19 +865,56 @@
+       CSM_U32 Sipi = __atomic_load_n(&Peer->SipiVector, __ATOMIC_ACQUIRE);
+       if (SeenSipi[I] != Sipi) {
+         CoreInitApForSipi(M, Peer, (CSM_U8)Sipi);
++        __atomic_store_n(&Peer->GxpShort, 0u, __ATOMIC_RELEASE);
+         SeenSipi[I] = Sipi;
+       }
+       CSM_CPU_STATE *Cpu = &Peer->Cpu;
+-      if (!Cpu->Halted) {
++      CSM_U64 Window = __atomic_load_n(&M->GxpWindow, __ATOMIC_ACQUIRE);
++      if (LocalWindow != Window) {
++        Demand = CSM_FALSE;
++        LocalWindow = Window;
++        StartNs = CoreNowNs(M);
++      }
++      CSM_U32 Duration = (Window & (1ULL << (I + 24u))) ?
++                         (CSM_U32)(Window & 0xFFFFFFu) : 500000u / M->GxpWorkers;
++      // Only wait outside emulated instructions and all device locks.
++      // A halted AP can still poll LAPIC/NMI/IPI without a work grant.
++      if (Cpu->Halted && LastTick == Window &&
++          !__atomic_load_n(&Peer->PendingNmi, __ATOMIC_ACQUIRE) &&
++          !__atomic_load_n(&Cpu->IrqCheckPending, __ATOMIC_ACQUIRE)) {
++        ++Peer->GxpHaltWaits;
++        Scheduled = CSM_FALSE;
++        continue;
++      }
++      CSM_BOOL Expired = CoreNowNs(M) - StartNs >= Duration;
++      if (!Cpu->Halted && Expired && LastTick == Window &&
++          !__atomic_load_n(&Peer->PendingNmi, __ATOMIC_ACQUIRE) &&
++          !(Cpu->Rflags & X86_FLAG_IF && !Cpu->InhibitIrq &&
++            __atomic_load_n(&Cpu->IrqCheckPending, __ATOMIC_ACQUIRE))) {
++        ++Peer->GxpBudgetWaits;
++        Scheduled = CSM_FALSE;
++        continue;
++      }
++      LastTick = Window;
++      if (!Cpu->Halted && !Expired) {
++        CSM_U32 Active = __atomic_add_fetch(&M->GxpInBurst, 1u, __ATOMIC_RELAXED);
++        CSM_U32 Peak = __atomic_load_n(&M->GxpPeakBurst, __ATOMIC_RELAXED);
++        while (Active > Peak && !__atomic_compare_exchange_n(&M->GxpPeakBurst, &Peak,
++               Active, 0, __ATOMIC_RELAXED, __ATOMIC_RELAXED)) {}
+         Busy = CSM_TRUE;
+         for (CSM_U32 N = 0; N < 2048u && !Cpu->Halted && M->Running &&
+              __atomic_load_n(&Peer->State, __ATOMIC_ACQUIRE) == CSM_AP_RUNNING &&
+              __atomic_load_n(&Peer->SipiVector, __ATOMIC_ACQUIRE) == Sipi; N++) {
+           if (!CsmCpuStepOne(M)) break;
++          if (N >= 127u || Cpu->Cpl == 3u) Demand = CSM_TRUE;
++          if ((N & 63u) == 63u &&
++              (__atomic_load_n(&M->GxpCooling, __ATOMIC_ACQUIRE) ||
++               CoreNowNs(M) - StartNs >= Duration)) break;
+           if (__atomic_load_n(&Peer->PendingNmi, __ATOMIC_ACQUIRE)) break;
+           if (!Cpu->InhibitIrq && (Cpu->Rflags & X86_FLAG_IF) &&
+               __atomic_load_n(&Cpu->IrqCheckPending, __ATOMIC_ACQUIRE)) break;
+         }
++        __atomic_sub_fetch(&M->GxpInBurst, 1u, __ATOMIC_RELAXED);
+       }
+       if (__atomic_load_n(&Peer->State, __ATOMIC_ACQUIRE) != CSM_AP_RUNNING ||
+           __atomic_load_n(&Peer->SipiVector, __ATOMIC_ACQUIRE) != Sipi) continue;
+@@ -850,6 +930,7 @@
+           CsmDeliverExternalInterrupt(M, (CSM_U8)Irq);
+         }
+       }
++      __atomic_store_n(&Peer->GxpShort, Cpu->Halted || !Demand, __ATOMIC_RELEASE);
+     }
+     // A throttled BSP sleeps once per input interval, not once per IRQ.
+     // Park APs on that same timer outside DevLock. The BSP releases them
+--- a/AuroraCsmUefiHost.c
++++ b/AuroraCsmUefiHost.c
+@@ -212,6 +212,8 @@
+   // Platform-agnostic Multi-vCPU PSCI SMP state
+   UINT32                             NumVcpus;
+   UINT32                             LaunchedAps;
++  UINT32                             GxpPCores;
++  BOOLEAN                            GxpBspP;
+   UINT64                             ApMpidrs[CSM_MAX_VCPUS];
+   EFI_PHYSICAL_ADDRESS               ApStackBase[CSM_MAX_VCPUS];
+   VOID                               *ApJitBuf[CSM_MAX_VCPUS];
+@@ -240,7 +242,7 @@
+ 
+   // Live presentation & serial telemetry
+   UINT64                             TimerFreq;
+-  BOOLEAN                            UseCntvct;
++  BOOLEAN                            UseCntpct;
+   UINT32                             LastPresentW;
+   UINT32                             LastPresentH;
+   UINT32                             PresentCount;
+@@ -256,12 +258,11 @@
+   )
+ {
+ #if defined(__aarch64__) || defined(_M_ARM64)
+-  // Prefer untrapped CNTVCT_EL0 when live so UefiNowNs (PM_TMR/HPET/PIT/RTC/WRMSR TSC)
+-  // stays locked to the exact same virtual-counter epoch as inline JIT RDTSC even when
+-  // Aura EL2 advances CNTVOFF_EL2 for stolen_time during HvXfer USB block streaming.
+-  if (H != NULL && H->UseCntvct) {
++  // This interpreter has no inline JIT clock. Read the physical system
++  // counter so a timer armed on an AP and polled on the BSP uses one epoch.
++  if (H != NULL && H->UseCntpct) {
+     UINT64  Vct = 0ULL;
+-    __asm__ volatile ("mrs %0, cntvct_el0" : "=r"(Vct));
++    __asm__ volatile ("mrs %0, cntpct_el0" : "=r"(Vct));
+     if (H->TimerFreq == 24000000ULL) {
+       return (Vct / 3ULL) * 125ULL + ((Vct % 3ULL) * 125ULL) / 3ULL;
+     }
+@@ -1557,7 +1558,8 @@
+     "bench", "fpsbegin", "fpsend", "fpshi", "fpsmid", "fpslo", "touchready", "gestures",
+     "motion", "secondary", "wheel", "tab",
+     "qpchi", "qpcmid", "qpclo", "tickhi", "tickmid", "ticklo",
+-    "smpcount", "smpwork", "smpids", "smp"
++    "smpcount", "smpwork", "smpids", "smp", "workstart", "workend", "workrc",
++    "loadstart", "loadend", "loadrc"
+ #endif
+   };
+   STATIC_ASSERT (ARRAY_SIZE (Names) <= 64, "desktop status mask overflow");
+@@ -1575,6 +1577,11 @@
+       if (*P >= '0' && *P <= '9') Code = Code * 10 + (*P++ - '0');
+       if (P[0] != '\r' || P[1] != '\n') continue;
+       Reported |= 1ULL << I;
++      if (!Code && (!AsciiStrCmp (Names[I], "workstart") || !AsciiStrCmp (Names[I], "workend") ||
++                    !AsciiStrCmp (Names[I], "loadstart") || !AsciiStrCmp (Names[I], "loadend"))) {
++        UINT64 Stamp = GetTimeInNanoSecond (GetPerformanceCounter ());
++        DEBUG ((DEBUG_ERROR, "[GXPCLOCK] %a %Lu\r\n", Names[I], Stamp));
++      }
+ #ifndef GXP_PICKER_CHECK
+       // Check guest timing against an independent firmware interval.
+       // Neither the timestamp nor its arithmetic comes from guest bytes.
+@@ -2786,6 +2793,15 @@
+   }
+ 
+   H->PowerDelay = MAX (H->PowerDelay, 20000ULL);
++  // Fan status and temperature must both be valid to admit extra work.
++  // Preserve the independent whole-machine cooling delay above.
++  H->Machine->GxpBudget = (!HotValid || Hot >= 850u ||
++      (Valid & (BIT6 | BIT7)) != (BIT6 | BIT7) || !Rpm0 || !Rpm1) ?
++      1u : (Hot >= 800u ? 2u : 3u);
++  if (HotValid && (Valid & (BIT6 | BIT7)) == (BIT6 | BIT7) &&
++      Rpm0 >= 4500u && Rpm1 >= 4500u && Hot < 770u) {
++    H->Machine->GxpBudget = Hot < 740u ? 5u : 4u;
++  }
+   if ((H->PowerDelay != 0ULL) && (H->PowerTimer == NULL)) {
+     if (!EFI_ERROR (gBS->CreateEvent (EVT_TIMER, TPL_CALLBACK, NULL, NULL, &H->PowerTimer))) {
+       if (EFI_ERROR (gBS->SetTimer (H->PowerTimer, TimerRelative, 10000ULL))) {
+@@ -2883,6 +2899,17 @@
+     UINT64       Mips     = (DtMs > 0ULL) ? (DIns / (DtMs * 1000ULL)) : 0ULL;
+     UINT64       ElapS    = (NowNs - H->StartNs) / 1000000000ULL;
+     UINT32       OnlineAps = 0u;
++    if (ElapS >= 35u && ElapS % 15u < 5u) {
++      UINT64 Fastest = 0u, Slowest = MAX_UINT64;
++      for (UINT32 V = 1; V < M->NumVcpus; ++V) {
++        UINT64 Done = __atomic_load_n (&CsmVcpuCpu (M, V)->InsnCount, __ATOMIC_RELAXED);
++        Fastest = MAX (Fastest, Done);
++        Slowest = MIN (Slowest, Done);
++      }
++      DEBUG ((DEBUG_ERROR, "[GXPCORE] budget=%u peak=%u min=%Lu max=%Lu\r\n",
++              M->GxpBudget, __atomic_load_n (&M->GxpPeakBurst, __ATOMIC_RELAXED),
++              Slowest, Fastest));
++    }
+     for (UINT32 v = 1u; v < M->NumVcpus; v++) {
+       CSM_AP_VCPU  *Ap = CsmGetApVcpu (M, v);
+       if (Ap != NULL && __atomic_load_n (&Ap->State, __ATOMIC_RELAXED) == CSM_AP_RUNNING) {
+@@ -3563,12 +3590,12 @@
+ #if defined(__aarch64__) || defined(_M_ARM64)
+   {
+     UINT64  V0 = 0ULL, V1 = 0ULL;
+-    __asm__ volatile ("mrs %0, cntvct_el0" : "=r"(V0));
++    __asm__ volatile ("mrs %0, cntpct_el0" : "=r"(V0));
+     if (gBS != NULL) {
+       gBS->Stall (5);
+     }
+-    __asm__ volatile ("mrs %0, cntvct_el0" : "=r"(V1));
+-    H->UseCntvct = (V1 > V0);
++    __asm__ volatile ("mrs %0, cntpct_el0" : "=r"(V1));
++    H->UseCntpct = (V1 > V0);
+   }
+ #endif
+   UefiInitWallClockBase (H);
+@@ -3627,10 +3654,15 @@
+         if (!EnumAuraCsmCpu (idx, &Mpidr, &Meta)) {
+           break;
+         }
+-        if ((Meta & AURORA_CSM_CPU_META_ALIVE) == 0ULL) {
++        // ALIVE reflects the secondary spin table. Match the executing
++        // boot CPU first, without requiring it to be a PSCI target.
++        if ((Mpidr & 0x000000FF00FFFFFFULL) == BspMpidr) {
++          H->GxpBspP = (Meta & AURORA_CSM_CPU_META_PCORE) != 0ULL;
++          DEBUG ((DEBUG_ERROR, "[GXPCORE] bsp=0x%lx p=%u secondary=%u\r\n",
++                  BspMpidr, H->GxpBspP, (Meta & AURORA_CSM_CPU_META_ALIVE) != 0ULL));
+           continue;
+         }
+-        if ((Mpidr & 0x000000FF00FFFFFFULL) == BspMpidr) {
++        if ((Meta & AURORA_CSM_CPU_META_ALIVE) == 0ULL) {
+           continue;
+         }
+         Mpidr &= 0x000000FF00FFFFFFULL;
+@@ -3657,6 +3689,18 @@
+       }
+       if (TargetAps > 0u) {
+         H->NumVcpus = 1u + TargetAps;
++        H->GxpPCores = MIN (PCount, TargetAps) + (H->GxpBspP ? 1u : 0u);
++        // Select P cores first. Within a mixed set reserve the highest
++        // APIC IDs for P cores, where XP placed most serial work in lab.
++        if (TargetAps > PCount) {
++          for (UINT32 Lo = 1, Hi = TargetAps; Lo < Hi; ++Lo, --Hi) {
++            UINT64 Tmp = H->ApMpidrs[Lo];
++            H->ApMpidrs[Lo] = H->ApMpidrs[Hi];
++            H->ApMpidrs[Hi] = Tmp;
++          }
++        }
++        DEBUG ((DEBUG_ERROR, "[GXPCORE] physical=%u p=%u e=%u bsp_p=%u\r\n",
++                H->NumVcpus, H->GxpPCores, H->NumVcpus - H->GxpPCores, H->GxpBspP));
+         DEBUG ((DEBUG_ERROR, "[CSM] SMP: discovered %u secondary cores (P=%u E=%u) -> %u vCPUs\r\n",
+                 TargetAps, PCount, ECount, H->NumVcpus));
+       }
+@@ -4139,6 +4183,13 @@
+ 
+     H->Machine = M;
+     M->GxpWorkers = H->NumVcpus - 1u;
++    // Limit work from the first SIPI, including time before the first sample.
++    M->GxpBudget = 2u;
++    UINT64 Physical, Virtual;
++    __asm__ volatile ("mrs %0, cntvct_el0" : "=r"(Virtual));
++    __asm__ volatile ("mrs %0, cntpct_el0" : "=r"(Physical));
++    DEBUG ((DEBUG_ERROR, "[GXPCORE] physical_clock=%u bsp_offset=%Lu\r\n",
++            H->UseCntpct, Physical - Virtual));
+     __atomic_store_n (&M->Running, CSM_TRUE, __ATOMIC_RELEASE);
+ 
+ #if defined(__aarch64__) || defined(_M_ARM64)
+@@ -4239,7 +4290,9 @@
+ 
+     DEBUG ((DEBUG_ERROR, "[GXPSMP] threads=%u workers=%u online=%u\r\n",
+             M->NumVcpus, M->GxpWorkers, H->LaunchedAps));
+-    if (H->LaunchedAps && H->LaunchedAps == M->GxpWorkers && M->NumVcpus == GXP_NCPU) {
++    if (H->UseCntpct && H->GxpBspP && H->GxpPCores == MIN (12u, GXP_NCPU) &&
++        H->NumVcpus == GXP_NCPU && M->NumVcpus == GXP_NCPU &&
++        H->LaunchedAps == M->GxpWorkers) {
+       ExitReason = CsmMachineRun (M);
+     } else {
+       ExitReason = CSM_EXIT_BOOT_ERROR;
+@@ -4251,6 +4304,7 @@
+     for (UINT32 V = 1; V <= Started; ++V) {
+       UINT64 Deadline = UefiNowNs (H) + 2000000000ULL;
+       while (GxpAffinity (H->ApMpidrs[V]) != 1) {
++        CsmWakeEvent ();
+         if (UefiNowNs (H) >= Deadline) {
+           CloseLegacyPower (H);
+           DEBUG ((DEBUG_ERROR, "[GXPSMP] park failure\r\n"));
+@@ -4260,7 +4314,12 @@
+         gBS->Stall (50);
+       }
+       DEBUG ((DEBUG_ERROR, "[GXPSMP] parked=%u\r\n", V));
+-    }
++      CSM_AP_VCPU *Parked = CsmGetApVcpu (M, V);
++      DEBUG ((DEBUG_ERROR, "[GXPCORE] ap=%u offset=%Lu\r\n", V, Parked->GxpCounterOffset));
++      DEBUG ((DEBUG_ERROR, "[GXPCORE] cpu=%u idle=%Lu waits=%Lu\r\n",
++              V, Parked->GxpHaltWaits, Parked->GxpBudgetWaits));
++    }
++    DEBUG ((DEBUG_ERROR, "[GXPCORE] peak_aps=%u\r\n", M->GxpPeakBurst));
+     for (UINT32 V = 0; V < M->NumVcpus; ++V) {
+       DEBUG ((DEBUG_ERROR, "[GXPSMP] cpu=%u insns=%Lu\r\n", V, CsmVcpuCpu (M, V)->InsnCount));
+     }

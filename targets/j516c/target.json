@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "target": "j516c",
+  "soc": "t6031",
+  "board_id": 70,
+  "model": "Mac15,9",
+  "status": "inventory-only",
+  "live_identity_required": true,
+  "guests": {
+    "win2k-sp4-x86": {
+      "role": "primary",
+      "status": "unverified",
+      "backends": {}
+    },
+    "winxp-sp2-amd64": {
+      "role": "preferred-xp",
+      "status": "unverified",
+      "backends": {}
+    },
+    "winxp-sp3-x86": {
+      "role": "regression-xp",
+      "status": "unverified",
+      "backends": {}
+    }
+  },
+  "required_nodes": [
+    "aic",
+    "dart-dcp",
+    "dart-disp0",
+    "dcp",
+    "gfx-asc",
+    "mtp",
+    "sgx",
+    "smc"
+  ],
+  "lab": {
+    "desktop": "j516c",
+    "graphics": "g15c",
+    "panel": "dcp-j516c",
+    "radio": "bcm4388-j516c"
+  }
+}
