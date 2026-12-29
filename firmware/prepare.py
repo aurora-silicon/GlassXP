@@ -32,7 +32,7 @@ if __package__:
 else:
     from volatile import CSM as CSM_REL, PIN as MU_PIN, TOOLS, verify
 
-AURA_PIN = "a98efeca8d666b60caea5e3e8f16db91301a548a"
+AURA_PIN = "a9c625686aff9030ed83c064e77932f8947e27eb"
 
 STORAGE_DEFINES = (
     "BLD_*_NTASI_ENABLE_ANS",
