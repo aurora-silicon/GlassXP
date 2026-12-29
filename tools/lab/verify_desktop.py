@@ -226,7 +226,7 @@ def verify(run, stage):
             b"[G9WIFI] radio ready" not in serial and b"[GXPEARLY]" not in serial,
             "unexpected firmware or probe")
     release = load("release.json")
-    require_fan_release(console, b"fan=2 " in serial)
+    require_fan_release(console, serial, release.get("manual", False))
     require(release["closed"] and release["off"] and not release["unconfirmed"] and
             b"fan release unconfirmed" not in console and b"fan boost disarmed" not in console and
             (run / "session.log").read_text().strip().endswith("Live target: Mac15,9 0x6031 0x46"),

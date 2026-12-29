@@ -14,12 +14,36 @@ def require(condition, message):
         raise SystemExit(message)
 
 
-def require_fan_release(console, manual=False):
-    """A warm takeover can occur without a wake marker, even on one fan."""
+def require_fan_release(console, serial, manual=False):
+    """Reconcile ownership intervals even when a warm start has no wake message."""
+    episodes = 0
+    active = False
+    cold_polls = []
+    for seq, mode, hot, left, right in re.findall(
+            rb"\[CSM-POWER\] seq=(\d+) [^\r\n]*?fan=(\d+) hot=(\d+) "
+            rb"[^\r\n]*?rpm=(\d+),(\d+) ", serial):
+        # Automatic mode ends an interval. An unknown mode during ramp,
+        # cooldown or partial takeover is still part of the same interval.
+        if mode == b"1":
+            active = False
+        elif not active:
+            stopped = left == right == b"0"
+            if mode == b"2" or (mode == b"0" and int(hot) >= (740 if stopped else 750)):
+                episodes += 1
+                active = True
+                if stopped:
+                    cold_polls.append(int(seq))
+    wakes = re.findall(rb"HV: CSM wake system poll=(\d+) ", console)
+    require(cold_polls == [2 * int(poll) for poll in wakes], "missing or mismatched fan wake")
     last = max(console.rfind(marker) for marker in (
         b"HV: CSM wake system", b"HV: CSM wake manual", b"HV: CSM fan boost ended by SMC"))
-    if manual or last >= 0:
-        require(console.rfind(b"HV: CSM fan release verified") > last, "missing final fan release")
+    verified = b"HV: CSM fan release verified"
+    if manual or last >= 0 or b"fan=2 " in serial:
+        require(episodes > 0, "missing serial fan ownership evidence")
+    require(console.count(verified) == episodes, "missing final fan release")
+    if episodes:
+        require(console.rfind(verified) > last, "missing final fan release")
+    return bool(episodes)
 
 
 def verify(serial, console, receipt, inputs):
@@ -34,7 +58,7 @@ def verify(serial, console, receipt, inputs):
             "firmware failure")
     require(b"fan boost disarmed" not in console and b"fan release unconfirmed" not in console,
             "cooling fault")
-    require_fan_release(console, b"fan=2 " in serial)
+    released = require_fan_release(console, serial)
     # A matched clear or an off-screen triangle can have zero changed pixels.
     # The firmware compares every pixel before emitting this line. Values are hex.
     frames = re.findall(rb"\[G9AGX\] matched ([0-9A-Fa-f]+) 1000 ([0-9A-Fa-f]+)\r?\n", serial)
@@ -74,7 +98,7 @@ def verify(serial, console, receipt, inputs):
         "input_sample": True,
         "compared_pixels": 4096,
         "changed_pixels": int(changed, 16),
-        "fan_release": "verified" if release >= 0 else "no wake logged",
+        "fan_release": "verified" if released else "no wake logged",
         "gpu_power_off": True,
     }
 

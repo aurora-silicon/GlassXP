@@ -89,7 +89,7 @@ def verify(folder, stage=None):
                 break
         else:
             require(False, "supervisor serial digest mismatch")
-    require_fan_release(console, b"fan=2 " in guest)
+    require_fan_release(console, serial, release.get("manual", False))
     require(release.get("reason") not in ("power failure", "cooling guard", "stale", "graphics ended")
             and release["off"] and release["closed"] and not release["unconfirmed"] and
             b"[CSM-POWER] close ack=1" in guest and b"[G9AGX] power-off 0 " in guest and

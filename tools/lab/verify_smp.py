@@ -120,7 +120,7 @@ def sustained_samples(serial, count, elapsed):
 def check_completion(folder, release, serial, console, gaming):
     """Bind automatic close to the completed game, firmware shutdown and fresh return."""
     target = "Live target: Mac15,9 0x6031 0x46"
-    require_fan_release(console, release["manual"] or b"fan=2 " in serial)
+    require_fan_release(console, serial, release["manual"])
     if release["reason"] == "requested":
         require((folder / "session.log").read_text().strip().endswith(target),
                 "missing manual session return identity")

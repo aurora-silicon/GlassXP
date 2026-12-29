@@ -3,7 +3,7 @@
 Shared Ethernet NIC data path analysis, inbox driver verification matrix, setup
 guidance, and freestanding guest tool (`GXPNET.EXE`) for **x86 Windows 2000 SP4
 (NT 5.0, build 2195)** and **x86 Windows XP SP3 (NT 5.1, build 2600)** running
-under Mu [AuroraCsm](https://github.com/aurora-silicon/mu/tree/bfcc66a7c7e310ee66ebb27dbb039bea4c8b48d6/Silicon/Apple/AppleSiliconPkg/Application/AuroraCsm/)
+under Mu [AuroraCsm](https://github.com/aurora-silicon/mu/tree/f7f88f02b73211e4451894990981be99b3d84dab/Silicon/Apple/AppleSiliconPkg/Application/AuroraCsm/)
 on Apple silicon.
 
 The inbox matrix below applies to i386. The [XP x64 SP2](../../docs/xp64.md)
