@@ -11,7 +11,7 @@ import re
 
 from stage import MEDIA, check_layout, digest, run
 from verify_desktop import CLEAR_CLOCKS, DRAW_TRACE_LIMIT, TIMER, benchmark_timing, compare_draws
-from verify_early import require
+from verify_early import require, require_fan_release
 
 
 def gameplay_timing(guest, offsets):
@@ -120,12 +120,7 @@ def sustained_samples(serial, count, elapsed):
 def check_completion(folder, release, serial, console, gaming):
     """Bind automatic close to the completed game, firmware shutdown and fresh return."""
     target = "Live target: Mac15,9 0x6031 0x46"
-    # A warm acquisition may have no wake marker. After either kind of
-    # takeover a preceding episode's release cannot establish shutdown.
-    takeover = console.rfind(b"HV: CSM fan boost ended by SMC")
-    if takeover >= 0:
-        require(console.rfind(b"HV: CSM fan release verified") > takeover,
-                "missing verified fan release after controller takeover")
+    require_fan_release(console, release["manual"] or b"fan=2 " in serial)
     if release["reason"] == "requested":
         require((folder / "session.log").read_text().strip().endswith(target),
                 "missing manual session return identity")
@@ -141,9 +136,6 @@ def check_completion(folder, release, serial, console, gaming):
     require(all(serial.count(prefix) == 1 for prefix in prefixes) and
             min(positions) >= 0 and positions == sorted(positions),
             "missing, repeated or out-of-order game shutdown")
-    wake = max(console.rfind(b"CSM wake system"), console.rfind(b"CSM wake manual"))
-    if release["manual"] or wake >= 0:
-        require(console.rfind(b"fan release verified") > wake, "missing final fan release")
     # The automated supervisor records the proxy check separately. Do not
     # accept the pre-boot identity or an old return file from an earlier run.
     files = [folder / f for f in ("release.json", "vdm.log", "ready.log", "identity.log")]

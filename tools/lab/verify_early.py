@@ -14,6 +14,14 @@ def require(condition, message):
         raise SystemExit(message)
 
 
+def require_fan_release(console, manual=False):
+    """A warm takeover can occur without a wake marker, even on one fan."""
+    last = max(console.rfind(marker) for marker in (
+        b"HV: CSM wake system", b"HV: CSM wake manual", b"HV: CSM fan boost ended by SMC"))
+    if manual or last >= 0:
+        require(console.rfind(b"HV: CSM fan release verified") > last, "missing final fan release")
+
+
 def verify(serial, console, receipt, inputs):
     profiles = {"xp": "winxp", "2000": "win2k"}
     guest = profiles.get(receipt.get("edition"))
@@ -26,9 +34,7 @@ def verify(serial, console, receipt, inputs):
             "firmware failure")
     require(b"fan boost disarmed" not in console and b"fan release unconfirmed" not in console,
             "cooling fault")
-    wake = max(console.rfind(b"HV: CSM wake system"), console.rfind(b"HV: CSM wake manual"))
-    release = console.rfind(b"HV: CSM fan release verified")
-    require(wake < 0 or release > wake, "missing fan release after controller transition")
+    require_fan_release(console, b"fan=2 " in serial)
     # A matched clear or an off-screen triangle can have zero changed pixels.
     # The firmware compares every pixel before emitting this line. Values are hex.
     frames = re.findall(rb"\[G9AGX\] matched ([0-9A-Fa-f]+) 1000 ([0-9A-Fa-f]+)\r?\n", serial)
