@@ -22,7 +22,7 @@ outside every repository and input tree.
 | `firmware/agx/submit/` | Freestanding 42/42 user UAT mapper and compute job submitter (`g9_submit.{h,c}`). |
 | `firmware/agx/firmware/` | Polled BSP platform (`platform.c`, `readback.h`, `game_render.inc`, `render_probe.inc`), UEFI/CSM hooks (`host.inc`, `draw.h`), `gpu.lib` builder (`build.py`), and overlay attacher (`attach.py`). |
 | `firmware/agx_readback.py` | NT5 wide-readback variant builder: verifies the reviewed `firmware/agx/firmware/platform.c` digest, injects `firmware/agx_readback.inc`, and invokes the local `--game-render --sampler` builder. |
-| `drivers/graphics/core/` | Shared local G9R1 core (`protocol.h`, `raster.h`, etc.) used by `firmware/agx/firmware/{build.py,attach.py}`, `firmware/agx_readback.py`, and `firmware/graphics/overlay.py`. |
+| `drivers/graphics/core/` | Shared local G9R1 core (`protocol.h`, `raster.h`, etc.) used by `firmware/agx/firmware/{build.py,attach.py}`, `firmware/agx_readback.py`, and `Tools/LegacyCsm/graphics/overlay.py`. |
 | `firmware/backend.py` | Compile-time J516c target/ADT gate (`backend_args(parser, "graphics")`) imported by `firmware/agx/firmware/attach.py`. |
 
 ## 2. Provenance
@@ -189,7 +189,7 @@ python3 -B firmware/agx/firmware/build.py \
 ### 4.4 Attach `gpu.lib` to a Staged Graphics Overlay
 
 Standalone attachment onto a staged overlay produced by
-`firmware/graphics/overlay.py`:
+`Tools/LegacyCsm/graphics/overlay.py` in the verified Mu export.
 
 ```sh
 python3 -B firmware/agx/firmware/attach.py \

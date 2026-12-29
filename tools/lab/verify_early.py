@@ -14,6 +14,66 @@ def require(condition, message):
         raise SystemExit(message)
 
 
+def require_fan_release(console, serial, manual=False):
+    """Reconcile ownership intervals even when a warm start has no wake message."""
+    episodes = 0
+    active = False
+    cooldown = False
+    cold_polls = []
+    samples = [tuple(map(int, row)) for row in re.findall(
+        rb"\[CSM-POWER\] seq=(\d+) [^\r\n]*?fan=(\d+) hot=(\d+) "
+        rb"[^\r\n]*?rpm=(\d+),(\d+) max=(\d+),(\d+) ", serial)]
+    takeover = b"HV: CSM fan boost ended by SMC"
+    verified = b"HV: CSM fan release verified"
+    last_control = max((i for i, row in enumerate(samples) if row[1] != 1), default=-1)
+    last_boost = max((i for i, row in enumerate(samples) if row[1] == 2), default=-1)
+    if takeover in console:
+        require(console.count(takeover) == 1 and console.partition(takeover)[2].count(verified) == 1,
+                "missing final fan release")
+    for i, (seq, mode, hot, left, right, max_left, max_right) in enumerate(samples):
+        # Aura can verify a cooldown immediately. The next poll may acquire
+        # again without publishing automatic mode between the two writes.
+        stopped = left == right == 0
+        acquiring = mode == 0 and hot >= (740 if stopped else 750)
+        if mode == 1:
+            active = False
+        elif cooldown and acquiring:
+            # Only a terminal interval can end in SMC takeover. Its serial
+            # return to auto looks identical to delayed release readback.
+            auto_next = i + 1 < len(samples) and samples[i + 1][1] == 1
+            if auto_next and not (i == last_control and takeover in console):
+                # No timestamp distinguishes delayed readback from an
+                # earlier release followed by a truncated takeover. Aura
+                # cannot boost again after takeover, so require that proof.
+                require(last_boost > i,
+                        "cannot distinguish delayed relock from truncated takeover")
+            else:
+                active = False
+        if not active and (mode == 2 or acquiring):
+            episodes += 1
+            active = True
+            if stopped:
+                cold_polls.append(seq)
+        # A brief dip below target during ramp is not a cooldown. The last
+        # boost heartbeat may precede the cool interval after dense logging.
+        cooldown = False
+        if i and mode == 0 and 0 < hot <= 650:
+            prev_seq, prev_mode, prev_hot = samples[i - 1][:3]
+            cooldown = (prev_mode == 2 and (prev_hot <= 650 or
+                        (seq >= 180 and seq > prev_seq + 2)) and
+                        left * 10 >= max_left * 8 > 0 and right * 10 >= max_right * 8 > 0)
+    wakes = re.findall(rb"HV: CSM wake system poll=(\d+) ", console)
+    require(cold_polls == [2 * int(poll) for poll in wakes], "missing or mismatched fan wake")
+    last = max(console.rfind(marker) for marker in (
+        b"HV: CSM wake system", b"HV: CSM wake manual", takeover))
+    if manual or last >= 0 or b"fan=2 " in serial:
+        require(episodes > 0, "missing serial fan ownership evidence")
+    require(console.count(verified) == episodes, "missing final fan release")
+    if episodes:
+        require(console.rfind(verified) > last, "missing final fan release")
+    return bool(episodes)
+
+
 def verify(serial, console, receipt, inputs):
     profiles = {"xp": "winxp", "2000": "win2k"}
     guest = profiles.get(receipt.get("edition"))
@@ -26,9 +86,7 @@ def verify(serial, console, receipt, inputs):
             "firmware failure")
     require(b"fan boost disarmed" not in console and b"fan release unconfirmed" not in console,
             "cooling fault")
-    wake = max(console.rfind(b"HV: CSM wake system"), console.rfind(b"HV: CSM wake manual"))
-    release = console.rfind(b"HV: CSM fan release verified")
-    require(wake < 0 or release > wake, "missing fan release after controller transition")
+    released = require_fan_release(console, serial)
     # A matched clear or an off-screen triangle can have zero changed pixels.
     # The firmware compares every pixel before emitting this line. Values are hex.
     frames = re.findall(rb"\[G9AGX\] matched ([0-9A-Fa-f]+) 1000 ([0-9A-Fa-f]+)\r?\n", serial)
@@ -68,7 +126,7 @@ def verify(serial, console, receipt, inputs):
         "input_sample": True,
         "compared_pixels": 4096,
         "changed_pixels": int(changed, 16),
-        "fan_release": "verified" if release >= 0 else "no wake logged",
+        "fan_release": "verified" if released else "no wake logged",
         "gpu_power_off": True,
     }
 

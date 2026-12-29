@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 import re
 
-from verify_early import require
+from verify_early import require, require_fan_release
 
 STAGES = ("begin", "bus", "pnp", "display", "network", "probe", "start", "panel",
           "level", "smc", "input", "gpu", "gl", "dd", "glframe", "ddframe",
@@ -226,9 +226,8 @@ def verify(run, stage):
             b"[G9WIFI] radio ready" not in serial and b"[GXPEARLY]" not in serial,
             "unexpected firmware or probe")
     release = load("release.json")
-    wake = max(console.rfind(b"CSM wake system"), console.rfind(b"CSM wake manual"))
+    require_fan_release(console, serial, release.get("manual", False))
     require(release["closed"] and release["off"] and not release["unconfirmed"] and
-            (wake < 0 or console.rfind(b"fan release verified") > wake) and
             b"fan release unconfirmed" not in console and b"fan boost disarmed" not in console and
             (run / "session.log").read_text().strip().endswith("Live target: Mac15,9 0x6031 0x46"),
             "missing power handoff or proxy identity")

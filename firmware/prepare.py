@@ -12,6 +12,7 @@ and live radio.
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
 from hashlib import sha256
 import json
 import os
@@ -26,9 +27,12 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 GLASSXP_ROOT = HERE.parent
 
-MU_PIN = "b74d4ae8663e7285572f005f0f6b9e4f8d8c3594"
-AURA_PIN = "32824a70e6eefe831a92e933018c757fff834f4c"
-CSM_REL = Path("Silicon/Apple/AppleSiliconPkg/Application/AuroraCsm")
+if __package__:
+    from .volatile import CSM as CSM_REL, PIN as MU_PIN, TOOLS, verify
+else:
+    from volatile import CSM as CSM_REL, PIN as MU_PIN, TOOLS, verify
+
+AURA_PIN = "04149b730ff4ec393541b5bcbbbebb3ef9db1e79"
 
 STORAGE_DEFINES = (
     "BLD_*_NTASI_ENABLE_ANS",
@@ -165,19 +169,9 @@ def verify_mu_storage_flags(mu: Path, target: str, *, with_wireless: bool) -> di
 
 
 def verify_source_export(source: Path, target: str) -> dict:
-    info_path = source / "source.json"
-    if not info_path.is_file():
-        fail("missing source.json in Mu base export")
-    info = json.loads(info_path.read_bytes())
-    if info.get("mu") != MU_PIN or info.get("target") != target:
-        fail("base export has wrong Mu pin or target")
-    for rel, digest in info.get("files", {}).items():
-        path = source / rel
-        if path.is_symlink() or not path.resolve().is_relative_to(source.resolve()):
-            fail(f"invalid path in source.json: {rel}")
-        if not path.is_file() or sha256_file(path) != digest:
-            fail(f"modified or missing file in Mu base export: {rel}")
-    return info
+    if target != "j516c":
+        fail("unsupported firmware target")
+    return verify(source, "nt5")
 
 
 def run_cmd(cmd: list[str], *, cwd: Path | None = None) -> None:
@@ -364,13 +358,13 @@ GxpPublishBiosIdentity (
 """
 
 
-def prepare_base_cooling_bridge(overlay: Path) -> None:
+def prepare_base_cooling_bridge(overlay: Path, services: Path) -> None:
     """Attach minimal no-op G9 stubs to a base export and apply the NT cooling policy."""
     host = overlay / "AuroraCsmUefiHost.c"
     text = host.read_text(encoding="utf-8")
 
     # Insert minimal fail-safe no-op radio/privacy stubs so the shared
-    # restart-power.patch and cooling/patch_cooling.py apply verbatim read-only.
+    # restart-power.patch and patch_cooling.py apply verbatim read-only.
     text = replace_exact(
         text,
         "STATIC BOOLEAN TempSave (UEFI_CSM_HOST_CTX *H) {",
@@ -428,10 +422,10 @@ def prepare_base_cooling_bridge(overlay: Path) -> None:
     host.write_text(text, encoding="utf-8")
 
     # Apply the same power policy as the desktop profile.
-    restart_patch = HERE / "restart-power.patch"
-    cooling_script = HERE / "cooling/patch_cooling.py"
+    restart_patch = services / "restart-power.patch"
+    cooling_script = services / "patch_cooling.py"
     if not restart_patch.is_file() or not cooling_script.is_file():
-        fail("missing restart-power.patch or cooling/patch_cooling.py")
+        fail("missing restart-power.patch or patch_cooling.py")
     run_cmd(["git", "apply", "--whitespace=nowarn", str(restart_patch)], cwd=overlay)
     run_cmd([sys.executable, "-B", str(cooling_script), str(host)])
 
@@ -1505,6 +1499,27 @@ def copy_tree_no_blobs_read(src: Path, dst: Path, *, text_only: bool) -> None:
             os.chmod(target, 0o600)
 
 
+@contextmanager
+def profile_tools(source: Path):
+    """Import only the selected archive, even when preparing several guests in one process."""
+    from importlib import import_module
+    from types import ModuleType
+
+    name = "_glassxp_legacy_csm"
+    package = ModuleType(name)
+    package.__path__ = [str(source / TOOLS)]
+    previous = sys.dont_write_bytecode
+    sys.dont_write_bytecode = True
+    sys.modules[name] = package
+    try:
+        yield lambda module: import_module(f"{name}.nt.{module}")
+    finally:
+        sys.dont_write_bytecode = previous
+        for key in list(sys.modules):
+            if key == name or key.startswith(name + "."):
+                del sys.modules[key]
+
+
 def prepare(args: argparse.Namespace) -> dict:
     if not (128 <= args.ram_mib <= 2048):
         fail("--ram-mib must be within 128..2048")
@@ -1584,9 +1599,6 @@ def prepare(args: argparse.Namespace) -> dict:
     if args.mu is not None:
         storage_audit = verify_mu_storage_flags(args.mu.resolve(), target, with_wireless=(args.profile == "desktop"))
 
-    aura_patch = HERE / "aura-stationary-fans.patch"
-    aura_patch_sha = sha256_file(aura_patch) if aura_patch.is_file() else None
-
     out.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=out.parent, prefix=".glassxp-fw-") as tmp:
         stage = Path(tmp) / "out"
@@ -1619,7 +1631,7 @@ def prepare(args: argparse.Namespace) -> dict:
             for name in ("AuroraCsmUefiHost.c", "AuroraCsmBios.c", "AuroraCsmDevices.c"):
                 shutil.copyfile(csm_src / name, overlay / name)
                 os.chmod(overlay / name, 0o600)
-            prepare_base_cooling_bridge(overlay)
+            prepare_base_cooling_bridge(overlay, base_dir / TOOLS)
             composition_mode = "base-volatile"
         else:
             assert base_dir is not None
@@ -1711,14 +1723,13 @@ def prepare(args: argparse.Namespace) -> dict:
         host_meta["read_clock"] = args.desktop_check
         host_meta["picker_check"] = args.picker_check
         if args.nt_clock:
-            if __package__:
-                from . import nt_clock
-            else:
-                import nt_clock
-            try:
-                host_meta["nt_clock"] = nt_clock.apply(overlay)
-            except ValueError as exc:
-                fail(f"NT timer composition failed: {exc}")
+            assert base_dir is not None
+            with profile_tools(base_dir) as load:
+                nt_clock = load("nt_clock")
+                try:
+                    host_meta["nt_clock"] = nt_clock.apply(overlay)
+                except ValueError as exc:
+                    fail(f"NT timer composition failed: {exc}")
         if args.desktop_check:
             host_meta["gpu_library_sha256"] = sha256_file(args.gpu)
         if args.scanout_workers:
@@ -1729,20 +1740,19 @@ def prepare(args: argparse.Namespace) -> dict:
             enable_user_jit(overlay / "AuroraCsmJitA64.c")
         host_meta["jit_user"] = args.jit_user
         if args.smp or args.guest == "winxp64":
-            if __package__:
-                from . import nt_smp
-            else:
-                import nt_smp
-            try:
-                if args.smp:
-                    host_meta["smp"] = nt_smp.apply(overlay, args.smp, base_dir,
-                                                    amd64=args.guest == "winxp64",
-                                                    physical=args.physical_cores,
-                                                    stream=args.physical_cores and args.compare_groups)
-                else:
-                    nt_smp.configure_ide(overlay, base_dir / CSM_REL, amd64=True)
-            except ValueError as exc:
-                fail(f"NT processor and disk composition failed: {exc}")
+            assert base_dir is not None
+            with profile_tools(base_dir) as load:
+                nt_smp = load("nt_smp")
+                try:
+                    if args.smp:
+                        host_meta["smp"] = nt_smp.apply(overlay, args.smp, base_dir,
+                                                        amd64=args.guest == "winxp64",
+                                                        physical=args.physical_cores,
+                                                        stream=args.physical_cores and args.compare_groups)
+                    else:
+                        nt_smp.configure_ide(overlay, base_dir / CSM_REL, amd64=True)
+                except ValueError as exc:
+                    fail(f"NT processor and disk composition failed: {exc}")
         if not offline:
             host_meta["radio_sha256"] = sha256_file(stage / "j516wifi.bin")
         if args.lab_join:
@@ -1755,7 +1765,6 @@ def prepare(args: argparse.Namespace) -> dict:
             "target": target_info,
             "mu_pin": MU_PIN,
             "aura_pin": AURA_PIN,
-            "aura_stationary_fans_patch_sha256": aura_patch_sha,
             "storage_flags_audit": storage_audit,
             "base_export_present": (stage / "base").is_dir(),
             "base_source_patch_sha256": source_info.get("patch") if source_info else None,

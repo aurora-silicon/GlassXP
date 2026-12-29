@@ -8,14 +8,16 @@ The [XP x64 guest](xp64.md) uses `--guest winxp64`, `winxp64.hdd` and
 `winxp64.iso`. Its ACPI boot path retains the native HAL and kernel.
 Keep JIT, live radio, physical storage and guest uploads disabled.
 
-GlassXP carries the overlay builders, protocol headers, display and radio adapters, and GPU submission sources in this repository. The base workflow exports the pinned Mu source. The desktop workflow also needs the modern Glass driver inputs and private board firmware described below. Keep all generated files outside the source trees.
+GlassXP carries the NT protocol headers, display and radio adapters, and GPU submission sources in this repository. The base workflow exports the pinned Mu source. The desktop workflow also needs the modern Glass driver inputs and private board firmware described below. Keep all generated files outside the source trees.
+
+[Mu legacy desktop profiles](https://github.com/aurora-silicon/mu/blob/f7f88f02b73211e4451894990981be99b3d84dab/Tools/LegacyCsm/README.md) supply the RAM boot, restart, cooling, radio hooks, graphics transport, panel builder, JIT and NT processor profiles. The exported `source.json` is pinned by its own SHA-256 in `firmware/volatile.py`. It covers every file in the export, including the Python helpers. Use a fresh export for a new revision. Keep all other inputs outside it. The NT build uses the normal emulated I/O permission checks.
 
 ## 1. Scope, Pins, and Safety Invariants
 
 - **Target lock (J516c only)**: Requires explicit `--target` selection and rejects any target other than `j516c` (`t6031`, `board_id = 0x46`, `Mac15,9`), validated against `targets/j516c/target.json` and `targets/adt.json`.
 - **Pinned public sources**:
-  - Mu (`aurora-silicon/mu`): `b74d4ae8663e7285572f005f0f6b9e4f8d8c3594` (exported via `git archive` by `firmware/volatile.py`).
-  - Aura EL2 (`aurora-silicon/aura`, paired SMC/cooling reference): `32824a70e6eefe831a92e933018c757fff834f4c` with read-only reference to `firmware/aura-stationary-fans.patch`.
+  - Mu (`aurora-silicon/mu`): `f7f88f02b73211e4451894990981be99b3d84dab` (exported via `git archive` by `firmware/volatile.py`).
+  - Aura EL2 (`aurora-silicon/aura`, paired SMC/cooling reference): `04149b730ff4ec393541b5bcbbbebb3ef9db1e79` with [SMC build and release instructions](https://github.com/aurora-silicon/aura/blob/04149b730ff4ec393541b5bcbbbebb3ef9db1e79/docs/windows-csm-smc.md).
 - **All five internal storage (`ANS`) flags forced OFF**:
   - `BLD_*_NTASI_ENABLE_ANS = FALSE` (`ans`)
   - `BLD_*_NTASI_ANS_PUBLISH_ACPI = FALSE` (`ans-acpi`)
@@ -53,7 +55,7 @@ The NT5 kernel bridge verifies platform identity from read-only guest physical R
 | `0x000FD100` | `0xD100` | 3 B | `CSM_BIOS_APM_ENTRY` (`OUT 0xE9, AX; RETF`) | `CsmBiosInit` |
 | `0x000FE000` | `0xE000` | 8192 B | Legacy BIOS ROM (`"Aurora CSM Legacy BIOS v1.0\0"` at `0xFE000`, date `"12/08/26"` at `0xFFFF5`) | `CsmBiosInit` |
 
-Free-space check: `0xD074..0xD0FF` (140 bytes) is unused in pinned Mu `b74d4ae8` and the GlassXP overlays (`G9WB` ends at `0xD074`; `CSM_BIOS_APM_ENTRY` starts at `0xD100`). A compile-time `_Static_assert` enforces `0xD080 + 32 <= CSM_BIOS_APM_ENTRY`.
+Free-space check: `0xD074..0xD0FF` (140 bytes) is unused in pinned Mu `f7f88f02` and the GlassXP overlays (`G9WB` ends at `0xD074`; `CSM_BIOS_APM_ENTRY` starts at `0xD100`). A compile-time `_Static_assert` enforces `0xD080 + 32 <= CSM_BIOS_APM_ENTRY`.
 
 ### 2.2 `GXP1` Record Layout (`M->BiosRom + 0xD080`, GPA `0x000FD080`)
 
@@ -96,7 +98,7 @@ Eight little-endian `uint32_t` words (32 bytes total):
 
 1. `DeviceBootManagerLib.c` (`volatile.patch`) enters `AuroraCsm` directly when `PcdAuroraCsmEnable && !AuroraIsSecureBootEnforced()`.
 2. `AuroraCsmUefiHost.c` enforces `BootMode = CSM_BOOT_LEGACY_BIOS`, `ReqVcpus = 1`, `WantHwMmu = FALSE`, `CsmBootDeviceOrder = AURORA_CSM_BOOT_HDD_FIRST`.
-3. Optional `<guest>.iso` (`win2k.iso` or `winxp.iso`) is probed **only** via Aura `HvXfer`. Absence is non-fatal on HDD-first preinstalled boots (fixing a blocker in `firmware/volatile.patch`, which returned `EFI_NOT_FOUND` when no ISO was served).
+3. Optional `<guest>.iso` (`win2k.iso` or `winxp.iso`) is probed **only** via Aura `HvXfer`. Absence is non-fatal on HDD-first preinstalled boots (fixing a blocker in `Tools/LegacyCsm/volatile.patch`, which returned `EFI_NOT_FOUND` when no ISO was served).
 4. Required preinstalled raw disk image (`win2k.hdd` or `winxp.hdd`) is opened via `HvXfer` `OPEN_BLK` (`Tag = 2`), checked for exact size match (**default `3072 MiB` = `3,221,225,472` bytes = `6,291,456` sectors**), streamed via 64-bit `GxpSeedRamDiskFromXfer`, and verified to have `0x55 0xAA` at MBR offset `510..511` before closing stream `Tag = 2`.
 5. `CsmMachineInit` builds ACPI/SMBIOS/BIOS tables and `CsmBiosPrepareBoot` loads HDD LBA 0 (`DL = 0x80`) to `0000:7C00` (`BootFromCd = FALSE`).
 6. `GxpPublishBiosIdentity` publishes `GXP1` at `M->BiosRom + 0xD080` if live `/chosen/chip-id == 0x6031` and `/chosen/board-id == 0x46`.
@@ -126,7 +128,7 @@ Every layer handling `3072 MiB` (`0xC0000000` bytes = `6,291,456` sectors) was a
 | `AuroraCsmBios.c` `INT 13h AH=48h` | **Bug**: hardcoded `Cyl=1024, Heads=16, Spt=63` (504 MiB) with valid-CHS flag `0x0002`, contradicting `AH=08h` (`128/63` or MBR `255/63`) on `3072 MiB` disks. | Patched `AH=48h` to use `BiosResolveDriveEx` / `BiosComputeHddChs` and report matching `Cyls`, `Heads`, `Spt`, and 64-bit `TotalSecs`. |
 | `AuroraCsmBios.c` `INT 13h AH=42h/43h` | `Lba * SectorSize` lacked pre-multiply range check against `DiskSize / SectorSize`. | Added `Lba >= DiskSize / SectorSize` and subtraction-safe `Total64 > DiskSize - ByteOff`. |
 | `AuroraCsmStorage.c` PIIX3 IDE (`8086:7010`) | `BuildIdentifyHdd` sets `Lba28 = 6,291,456` (limit `128 GiB`), `LBA48 W[100..103] = 6,291,456`, `IdeGeometry = 6241/16/63`; PIO & BM-DMA use `CSM_U64` byte offsets. | Verified 64-bit safe; no patch needed. |
-| Aura EL2 `hv_xfer.c` & host `xfer.py` (`32824a70`) | `OPEN_BLK` returns 64-bit `SIZE_LO/SIZE_HI`; `PREAD` uses 64-bit `FOFF_LO/FOFF_HI` and `os.pread(fd, to_read, foff)` without `max_stream_bytes` cap. | Verified 64-bit safe; no Aura change needed. |
+| Aura EL2 `hv_xfer.c` & host `xfer.py` (`04149b73`) | `OPEN_BLK` returns 64-bit `SIZE_LO/SIZE_HI`; `PREAD` uses 64-bit `FOFF_LO/FOFF_HI` and `os.pread(fd, to_read, foff)` without `max_stream_bytes` cap. | Verified 64-bit safe; no Aura change needed. |
 
 **Sizing conclusion**: `3072 MiB` is safe across all layers with the fixes above, fits installed Windows 2000 Pro SP4 or Windows XP Pro SP3 with NTFS headroom, stays below 1024 translated BIOS cylinders (`780/128/63` or `391/255/63`), and stays below 28-bit LBA (`128 GiB`).
 
@@ -155,7 +157,7 @@ overlay, including `AuroraCsmDevices.c`, when testing either profile.
 
 ### 3.5 Display
 
-- **Default path**: PCI `00:02.0` (`1234:1111`, Bochs VGA, `16 MiB` LFB at `0xE0000000`, DISPI `0x01CE/0x01CF`) + VGA/VBE 3.0 Option ROM (`0xC0000`) with `volatile.patch`'s V86 `CsmBiosRead`/`CsmBiosWrite`, `cld`, and Mode 12h 64-entry EGA DAC fix, presented over UEFI GOP.
+- **Default path**: PCI `00:02.0` (`1234:1111`, Bochs VGA, `16 MiB` LFB at `0xE0000000`, DISPI `0x01CE/0x01CF`) + VGA/VBE 3.0 Option ROM (`0xC0000`) with Mu’s V86 `CsmBiosRead`/`CsmBiosWrite`, `cld`, and Mode 12h 64-entry EGA DAC fix, presented over UEFI GOP.
   - Windows 2000 Pro SP4 inbox `vga.sys` drives Mode 12h (`640x480x16`); 32-bpp modes require a Bochs/VBE NT5 miniport.
   - Windows XP SP3 inbox `vgasave.sys` uses VBE 3.0 LFB (`640x480x32` .. `1280x1024x32`) via V86 `INT 10h`.
 - **Native DCP panel (`--profile desktop`)**: Comes from `firmware/panel/build.py` (invoked by `desktop.py`). Requires `G9GpuAdmitted`, exact `3456x2234` BGRA handoff, and `32 MiB` LFB aperture; otherwise `G9PanelStart` refuses safely and UEFI GOP continues.
@@ -193,7 +195,7 @@ The DHCP packet filter remains active for the duration of the boot.
 
 ### 3.6 SMC, Cooling & Input
 
-- **SMC & cooling**: Reuses `firmware/restart-power.patch` and `firmware/cooling/patch_cooling.py` read-only (4-tier graduated hysteretic workload guard, 4 °C zero-RPM margin, 4 ms telemetry-loss fail-safe floor, `CpuSleep` timer loop, guaranteed `CloseLegacyPower` on every terminal exit, `|` latch, 1.1 s `PowerRepublish`). Zero SMC writes from UEFI or x86. Pair with Aura `32824a70` + `firmware/aura-stationary-fans.patch` for supervised heavy runs.
+- **SMC & cooling**: Reuses Mu’s `restart-power.patch` and `patch_cooling.py` read-only (4-tier graduated hysteretic workload guard, 4 °C zero-RPM margin, 4 ms telemetry-loss fail-safe floor, `CpuSleep` timer loop, guaranteed `CloseLegacyPower` on every terminal exit, `|` latch, 1.1 s `PowerRepublish`). Zero SMC writes from UEFI or x86. Pair with Aura `04149b73` with `CSM_SMC=1 CSM_BOOST=1` for supervised heavy runs.
 - **Input**: i8042 PS/2 keyboard (`PNP0303`) and mouse (`PNP0F13`). Apple `tpmtfw-j516c.bin` (`80468` bytes over HvXfer): validated strictly when present (fails closed on wrong size or read error); when absent (unless `--require-trackpad-fw` is set), skips `AuroraMtpHwInit` cleanly without probing ESP (`H->MtpReady = FALSE`, `GXP_CAP_TRACKPAD = 0`). NT5 `i8042prt.sys` negotiates IntelliMouse (`MouseId = 3`), delivering native PS/2 wheel packets while suppressing `G9TP` accumulation.
 
 ### 3.7 Wi-Fi, Offline PCnet & AGX
@@ -218,10 +220,10 @@ The DHCP packet filter remains active for the duration of the boot.
 7. **FM-07 — `GXP1` slot overlap or loss across guest restart**: `_Static_assert` verifies `[0xD080..0xD0A0) <= CSM_BIOS_APM_ENTRY`; `GxpPublishBiosIdentity` executes inside `RestartGuest:` after `CsmMachineInit` and zeroes `0xD080..0xD09F` before checking DT props.
 8. **FM-08 — Offline build leaks `G9WB`, `TempSave`, capture, or live radio**: Offline transform suppresses `Ops.WebSend`, `Ops.WebPoll`, `G9Startup`, `G9BootJoin`, frame capture, backtick `TempSave`, and exit `TempSave`, and asserts all six post-conditions before writing output.
 9. **FM-09 — RAM fallback exceeds requested `512 MiB`**: Descending table `512 -> 384 -> 256 -> 128 MiB` never retries above `ReqRamMiB`.
-10. **FM-10 — SMC/cooling regression or stranded fan session**: Applies the local `restart-power.patch` and `cooling/patch_cooling.py` verbatim (or verifies the `// Glass9x cooling reliability patch v1` marker on `--from-overlay`) and keeps `CloseLegacyPower` on every terminal exit.
+10. **FM-10 — SMC/cooling regression or stranded fan session**: Applies Mu’s `restart-power.patch` and `patch_cooling.py` verbatim (or verifies the `// Glass9x cooling reliability patch v1` marker on `--from-overlay`) and keeps `CloseLegacyPower` on every terminal exit.
 11. **FM-11 — Output inside Git or sibling mutation**: Refuses symlinks, existing outputs, and outputs inside GlassXP, Mu, Glass, or any input directory under `umask 077`.
 12. **FM-12 — Trackpad firmware ESP scan or corrupt blob**: Enforces exact `80468`-byte size/read when present; skips `AuroraMtpHwInit` cleanly when absent unless `--require-trackpad-fw` is set.
-13. **FM-13 — Source drift in pinned Mu or the local overlay**: Verifies Mu commit `b74d4ae8663e7285572f005f0f6b9e4f8d8c3594`, `source.json` digests, exact anchor match counts, and brace balance.
+13. **FM-13 — Source drift in pinned Mu or the local overlay**: Verifies Mu commit `f7f88f02b73211e4451894990981be99b3d84dab`, `source.json` digests, exact anchor match counts, and brace balance.
 14. **FM-14 — Unintended live radio or credentials**: Offline is default across all profiles; `--profile base` needs zero radio blobs, shaders, or credentials; `--allow-live-radio` is explicitly opt-in and incompatible with `--offline` or `--offline-pcnet`.
 
 ## 5. Repeatable Invocation
@@ -331,10 +333,10 @@ python3 -B firmware/prepare.py \
 
 ### 5.3 Apply Overlay to a Disposable Pinned Mu Tree
 
-On a clean disposable Mu checkout at `b74d4ae8663e7285572f005f0f6b9e4f8d8c3594` (never flash):
+On a clean disposable Mu checkout at `f7f88f02b73211e4451894990981be99b3d84dab` (never flash):
 
 ```sh
-test "$(git -C "$FRESH_MU" rev-parse HEAD)" = b74d4ae8663e7285572f005f0f6b9e4f8d8c3594
+test "$(git -C "$FRESH_MU" rev-parse HEAD)" = f7f88f02b73211e4451894990981be99b3d84dab
 test -z "$(git -C "$FRESH_MU" status --porcelain)"
 cp -R "$PRIVATE/winxp-base/base/Silicon/." "$FRESH_MU/Silicon/"
 cp -R "$PRIVATE/winxp-base/overlay/." "$FRESH_MU/Silicon/Apple/AppleSiliconPkg/Application/AuroraCsm/"

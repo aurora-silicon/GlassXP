@@ -11,7 +11,7 @@ import re
 
 from stage import MEDIA, check_layout, digest, run
 from verify_desktop import CLEAR_CLOCKS, DRAW_TRACE_LIMIT, TIMER, benchmark_timing, compare_draws
-from verify_early import require
+from verify_early import require, require_fan_release
 
 
 def gameplay_timing(guest, offsets):
@@ -117,6 +117,35 @@ def sustained_samples(serial, count, elapsed):
                 maximum_rpm=[max(p[i] for p in power) for i in (2, 3)])
 
 
+def check_completion(folder, release, serial, console, gaming):
+    """Bind automatic close to the completed game, firmware shutdown and fresh return."""
+    target = "Live target: Mac15,9 0x6031 0x46"
+    require_fan_release(console, serial, release["manual"])
+    if release["reason"] == "requested":
+        require((folder / "session.log").read_text().strip().endswith(target),
+                "missing manual session return identity")
+        return
+    require(gaming and release["reason"] == "desktop complete" and
+            release.get("serial_sha256") == hashlib.sha256(serial).hexdigest(),
+            "unexpected or unbound automatic release")
+    marks = (b"[GXPDESK] game=0\r\n", b"[GXPDESK] stop=0\r\n", b"[GXPDESK] end=0\r\n",
+             b"[CSM-POWER] close ack=1\r\n", b"[G9AGX] power-off 0 ")
+    positions = [serial.find(marker) for marker in marks]
+    prefixes = (b"[GXPDESK] game=", b"[GXPDESK] stop=", b"[GXPDESK] end=",
+                b"[CSM-POWER] close ack=", b"[G9AGX] power-off ")
+    require(all(serial.count(prefix) == 1 for prefix in prefixes) and
+            min(positions) >= 0 and positions == sorted(positions),
+            "missing, repeated or out-of-order game shutdown")
+    # The automated supervisor records the proxy check separately. Do not
+    # accept the pre-boot identity or an old return file from an earlier run.
+    files = [folder / f for f in ("release.json", "vdm.log", "ready.log", "identity.log")]
+    require(all(p.is_file() and not p.is_symlink() for p in files) and
+            all(x.stat().st_mtime_ns < y.stat().st_mtime_ns for x, y in zip(files, files[1:])) and
+            "Rebooting target into normal mode... OK" in files[1].read_text() and
+            "proxy responding" in files[2].read_text() and
+            files[3].read_text().strip().endswith(target), "unverified automatic proxy return")
+
+
 def verify(folder: Path, receipt: dict, stage: dict | None) -> dict:
     def read(name):
         return json.loads((folder / name).read_bytes())
@@ -204,10 +233,10 @@ def verify(folder: Path, receipt: dict, stage: dict | None) -> dict:
             b"[GXP] RAM HDD ready, 3072 MiB, no USB HDD, offline volatile" in serial and
             b"[G9WIFI] radio ready" not in serial and b"chip=0x6031 board=0x46 " in serial,
             "unexpected boot target or storage")
+    check_completion(folder, release, serial, console, gaming)
     require(release["closed"] and release["off"] and not release["unconfirmed"] and
             (not release["manual"] or release["released"]) and
-            b"fan release unconfirmed" not in console and b"fan boost disarmed" not in console and
-            (folder / "session.log").read_text().strip().endswith("Live target: Mac15,9 0x6031 0x46"),
+            b"fan release unconfirmed" not in console and b"fan boost disarmed" not in console,
             "cooling or proxy handoff incomplete")
     launch = re.findall(rb"\[GXPSMP\] threads=(\d+) workers=(\d+) online=(\d+)\r?\n", serial)
     require(len(launch) == 1, "missing or duplicate SMP boot")
@@ -264,8 +293,7 @@ def verify(folder: Path, receipt: dict, stage: dict | None) -> dict:
                            rb"|\[GXPSMP\] park failure|\[CSM\] SMP: .*failed", serial))
     scheduling_passed = (not fault and all(instructions) and status == expected and
                          (not physical or roles["peak_concurrent_aps"] > 0) and
-                         serial.count(b"[GXPDESK] smp") == len(expected) and
-                         release["reason"] == "requested")
+                         serial.count(b"[GXPDESK] smp") == len(expected))
     desktop_clear = shell == [b"0"] and serial.count(b"[GXPDESK] shell=") == 1
     measured = None
     elapsed = None

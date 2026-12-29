@@ -178,7 +178,7 @@ the [OpenGL benchmark](../tools/lab/bench.md) and [GLQuake](../tools/lab/game.md
 under WOW64. The script stops the bridge after the last test.
 
 In this physical XP x64 profile, `--compare-groups` enables
-[ordered graphics transfers](../firmware/nt_play.patch). The boot core
+[ordered graphics transfers](https://github.com/aurora-silicon/mu/blob/f7f88f02b73211e4451894990981be99b3d84dab/Tools/LegacyCsm/nt/nt_play.py). The boot core
 handles GPU commands, including those forwarded by secondary cores.
 Workers can read status and move sequential payloads under the device
 lock. The AMD64 fast path checks I/O permission, transfer bounds and
@@ -218,6 +218,14 @@ After returning the target to proxy mode, reduce the private run directory.
 It must contain the build manifest, overlay manifest as `overlay.json`,
 launch profile, validation and input hashes, `serve/`, `boot/`, the session
 log and cooling release record.
+
+For a manual stop, keep the final proxy identity in `session.log`. An
+automated gaming run can close after the guest reports success for the game,
+stop and end stages. Its `release.json` must contain `reason` set to
+`desktop complete` and the SHA-256 of the final serial log. Retain the original
+file times for the release record, `vdm.log`, `ready.log` and `identity.log`,
+in that order. The verifier checks the guest exit, shutdown order, GPU power,
+fan release and proxy return. A timeout fails even if the proxy recovered.
 
 ```sh
 python3.12 -B tools/lab/verify_smp.py "$RUN" "$PRIVATE/probe/receipt.json" \
