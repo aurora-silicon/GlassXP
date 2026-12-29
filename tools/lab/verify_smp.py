@@ -120,6 +120,12 @@ def sustained_samples(serial, count, elapsed):
 def check_completion(folder, release, serial, console, gaming):
     """Bind automatic close to the completed game, firmware shutdown and fresh return."""
     target = "Live target: Mac15,9 0x6031 0x46"
+    # A warm acquisition may have no wake marker. After either kind of
+    # takeover a preceding episode's release cannot establish shutdown.
+    takeover = console.rfind(b"HV: CSM fan boost ended by SMC")
+    if takeover >= 0:
+        require(console.rfind(b"HV: CSM fan release verified") > takeover,
+                "missing verified fan release after controller takeover")
     if release["reason"] == "requested":
         require((folder / "session.log").read_text().strip().endswith(target),
                 "missing manual session return identity")

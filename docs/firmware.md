@@ -10,13 +10,13 @@ Keep JIT, live radio, physical storage and guest uploads disabled.
 
 GlassXP carries the NT protocol headers, display and radio adapters, and GPU submission sources in this repository. The base workflow exports the pinned Mu source. The desktop workflow also needs the modern Glass driver inputs and private board firmware described below. Keep all generated files outside the source trees.
 
-[Mu legacy desktop profiles](https://github.com/aurora-silicon/mu/blob/f868b59b1eaf0139c66b9bb896fa5cf1a0cae5de/Tools/LegacyCsm/README.md) supply the RAM boot, restart, cooling, radio hooks, graphics transport, panel builder, JIT and NT processor profiles. The exported `source.json` is pinned by its own SHA-256 in `firmware/volatile.py`. It covers every file in the export, including the Python helpers. Use a fresh export for a new revision. Keep all other inputs outside it. The NT build uses the normal emulated I/O permission checks.
+[Mu legacy desktop profiles](https://github.com/aurora-silicon/mu/blob/bfcc66a7c7e310ee66ebb27dbb039bea4c8b48d6/Tools/LegacyCsm/README.md) supply the RAM boot, restart, cooling, radio hooks, graphics transport, panel builder, JIT and NT processor profiles. The exported `source.json` is pinned by its own SHA-256 in `firmware/volatile.py`. It covers every file in the export, including the Python helpers. Use a fresh export for a new revision. Keep all other inputs outside it. The NT build uses the normal emulated I/O permission checks.
 
 ## 1. Scope, Pins, and Safety Invariants
 
 - **Target lock (J516c only)**: Requires explicit `--target` selection and rejects any target other than `j516c` (`t6031`, `board_id = 0x46`, `Mac15,9`), validated against `targets/j516c/target.json` and `targets/adt.json`.
 - **Pinned public sources**:
-  - Mu (`aurora-silicon/mu`): `f868b59b1eaf0139c66b9bb896fa5cf1a0cae5de` (exported via `git archive` by `firmware/volatile.py`).
+  - Mu (`aurora-silicon/mu`): `bfcc66a7c7e310ee66ebb27dbb039bea4c8b48d6` (exported via `git archive` by `firmware/volatile.py`).
   - Aura EL2 (`aurora-silicon/aura`, paired SMC/cooling reference): `04149b730ff4ec393541b5bcbbbebb3ef9db1e79` with [SMC build and release instructions](https://github.com/aurora-silicon/aura/blob/04149b730ff4ec393541b5bcbbbebb3ef9db1e79/docs/windows-csm-smc.md).
 - **All five internal storage (`ANS`) flags forced OFF**:
   - `BLD_*_NTASI_ENABLE_ANS = FALSE` (`ans`)
@@ -55,7 +55,7 @@ The NT5 kernel bridge verifies platform identity from read-only guest physical R
 | `0x000FD100` | `0xD100` | 3 B | `CSM_BIOS_APM_ENTRY` (`OUT 0xE9, AX; RETF`) | `CsmBiosInit` |
 | `0x000FE000` | `0xE000` | 8192 B | Legacy BIOS ROM (`"Aurora CSM Legacy BIOS v1.0\0"` at `0xFE000`, date `"12/08/26"` at `0xFFFF5`) | `CsmBiosInit` |
 
-Free-space check: `0xD074..0xD0FF` (140 bytes) is unused in pinned Mu `f868b59b` and the GlassXP overlays (`G9WB` ends at `0xD074`; `CSM_BIOS_APM_ENTRY` starts at `0xD100`). A compile-time `_Static_assert` enforces `0xD080 + 32 <= CSM_BIOS_APM_ENTRY`.
+Free-space check: `0xD074..0xD0FF` (140 bytes) is unused in pinned Mu `bfcc66a7` and the GlassXP overlays (`G9WB` ends at `0xD074`; `CSM_BIOS_APM_ENTRY` starts at `0xD100`). A compile-time `_Static_assert` enforces `0xD080 + 32 <= CSM_BIOS_APM_ENTRY`.
 
 ### 2.2 `GXP1` Record Layout (`M->BiosRom + 0xD080`, GPA `0x000FD080`)
 
@@ -223,7 +223,7 @@ The DHCP packet filter remains active for the duration of the boot.
 10. **FM-10 — SMC/cooling regression or stranded fan session**: Applies Mu’s `restart-power.patch` and `patch_cooling.py` verbatim (or verifies the `// Glass9x cooling reliability patch v1` marker on `--from-overlay`) and keeps `CloseLegacyPower` on every terminal exit.
 11. **FM-11 — Output inside Git or sibling mutation**: Refuses symlinks, existing outputs, and outputs inside GlassXP, Mu, Glass, or any input directory under `umask 077`.
 12. **FM-12 — Trackpad firmware ESP scan or corrupt blob**: Enforces exact `80468`-byte size/read when present; skips `AuroraMtpHwInit` cleanly when absent unless `--require-trackpad-fw` is set.
-13. **FM-13 — Source drift in pinned Mu or the local overlay**: Verifies Mu commit `f868b59b1eaf0139c66b9bb896fa5cf1a0cae5de`, `source.json` digests, exact anchor match counts, and brace balance.
+13. **FM-13 — Source drift in pinned Mu or the local overlay**: Verifies Mu commit `bfcc66a7c7e310ee66ebb27dbb039bea4c8b48d6`, `source.json` digests, exact anchor match counts, and brace balance.
 14. **FM-14 — Unintended live radio or credentials**: Offline is default across all profiles; `--profile base` needs zero radio blobs, shaders, or credentials; `--allow-live-radio` is explicitly opt-in and incompatible with `--offline` or `--offline-pcnet`.
 
 ## 5. Repeatable Invocation
@@ -333,10 +333,10 @@ python3 -B firmware/prepare.py \
 
 ### 5.3 Apply Overlay to a Disposable Pinned Mu Tree
 
-On a clean disposable Mu checkout at `f868b59b1eaf0139c66b9bb896fa5cf1a0cae5de` (never flash):
+On a clean disposable Mu checkout at `bfcc66a7c7e310ee66ebb27dbb039bea4c8b48d6` (never flash):
 
 ```sh
-test "$(git -C "$FRESH_MU" rev-parse HEAD)" = f868b59b1eaf0139c66b9bb896fa5cf1a0cae5de
+test "$(git -C "$FRESH_MU" rev-parse HEAD)" = bfcc66a7c7e310ee66ebb27dbb039bea4c8b48d6
 test -z "$(git -C "$FRESH_MU" status --porcelain)"
 cp -R "$PRIVATE/winxp-base/base/Silicon/." "$FRESH_MU/Silicon/"
 cp -R "$PRIVATE/winxp-base/overlay/." "$FRESH_MU/Silicon/Apple/AppleSiliconPkg/Application/AuroraCsm/"

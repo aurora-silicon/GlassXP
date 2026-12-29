@@ -92,7 +92,7 @@ for every supervised boot.
 | Layer | Role |
 | --- | --- |
 | [GlassXP](drivers/) | Unified NT 5 kernel bridge, desktop tools, inventory and [application-local graphics](drivers/graphics/core/). All guest sources and host checks live here. |
-| [Mu / AuroraCsm](https://github.com/aurora-silicon/mu/tree/f868b59b1eaf0139c66b9bb896fa5cf1a0cae5de) | The [firmware builder](firmware/prepare.py) verifies a pinned Mu export. Mu owns the shared desktop, graphics transport, NT timer and multiprocessor profiles. |
+| [Mu / AuroraCsm](https://github.com/aurora-silicon/mu/tree/bfcc66a7c7e310ee66ebb27dbb039bea4c8b48d6) | The [firmware builder](firmware/prepare.py) verifies a pinned Mu export. Mu owns the shared desktop, graphics transport, NT timer and multiprocessor profiles. |
 | [Aura](https://github.com/aurora-silicon/aura/tree/04149b730ff4ec393541b5bcbbbebb3ef9db1e79) | Boot supervision, temporary transfers and SMC services. Use the paired cooling configuration in the [lab procedure](docs/firmware.md). |
 | [Glass](https://github.com/aurora-silicon/Glass) and [Mesa](https://github.com/aurora-silicon/mesa) | The optional hardware desktop build uses modern Glass radio and AGX sources, local [G15C build and adapters](docs/agx.md) and Mesa shader tools. Supply board-specific data privately. |
 
