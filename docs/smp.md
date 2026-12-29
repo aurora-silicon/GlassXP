@@ -219,6 +219,14 @@ It must contain the build manifest, overlay manifest as `overlay.json`,
 launch profile, validation and input hashes, `serve/`, `boot/`, the session
 log and cooling release record.
 
+For a manual stop, keep the final proxy identity in `session.log`. An
+automated gaming run can close after the guest reports success for the game,
+stop and end stages. Its `release.json` must contain `reason` set to
+`desktop complete` and the SHA-256 of the final serial log. Retain the original
+file times for the release record, `vdm.log`, `ready.log` and `identity.log`,
+in that order. The verifier checks the guest exit, shutdown order, GPU power,
+fan release and proxy return. A timeout fails even if the proxy recovered.
+
 ```sh
 python3.12 -B tools/lab/verify_smp.py "$RUN" "$PRIVATE/probe/receipt.json" \
   --mp-receipt "$PRIVATE/mp/receipt.json" "$PRIVATE/windows2000-result.json"
