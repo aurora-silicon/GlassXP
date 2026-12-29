@@ -92,8 +92,8 @@ for every supervised boot.
 | Layer | Role |
 | --- | --- |
 | [GlassXP](drivers/) | Unified NT 5 kernel bridge, desktop tools, inventory and [application-local graphics](drivers/graphics/core/). All guest sources and host checks live here. |
-| [Mu / AuroraCsm](https://github.com/aurora-silicon/mu/tree/b74d4ae8663e7285572f005f0f6b9e4f8d8c3594) | The [firmware builder](firmware/prepare.py) exports a pinned Mu tree and prepares a volatile PC environment. |
-| [Aura](https://github.com/aurora-silicon/aura/tree/32824a70e6eefe831a92e933018c757fff834f4c) | Boot supervision, temporary transfers and SMC services. Use the paired cooling configuration in the [lab procedure](docs/firmware.md). |
+| [Mu / AuroraCsm](https://github.com/aurora-silicon/mu/tree/f868b59b1eaf0139c66b9bb896fa5cf1a0cae5de) | The [firmware builder](firmware/prepare.py) verifies a pinned Mu export. Mu owns the shared desktop, graphics transport, NT timer and multiprocessor profiles. |
+| [Aura](https://github.com/aurora-silicon/aura/tree/a98efeca8d666b60caea5e3e8f16db91301a548a) | Boot supervision, temporary transfers and SMC services. Use the paired cooling configuration in the [lab procedure](docs/firmware.md). |
 | [Glass](https://github.com/aurora-silicon/Glass) and [Mesa](https://github.com/aurora-silicon/mesa) | The optional hardware desktop build uses modern Glass radio and AGX sources, local [G15C build and adapters](docs/agx.md) and Mesa shader tools. Supply board-specific data privately. |
 
 ## How the drivers fit together

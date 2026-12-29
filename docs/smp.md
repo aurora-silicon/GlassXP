@@ -178,7 +178,7 @@ the [OpenGL benchmark](../tools/lab/bench.md) and [GLQuake](../tools/lab/game.md
 under WOW64. The script stops the bridge after the last test.
 
 In this physical XP x64 profile, `--compare-groups` enables
-[ordered graphics transfers](../firmware/nt_play.patch). The boot core
+[ordered graphics transfers](https://github.com/aurora-silicon/mu/blob/f868b59b1eaf0139c66b9bb896fa5cf1a0cae5de/Tools/LegacyCsm/nt/nt_play.py). The boot core
 handles GPU commands, including those forwarded by secondary cores.
 Workers can read status and move sequential payloads under the device
 lock. The AMD64 fast path checks I/O permission, transfer bounds and

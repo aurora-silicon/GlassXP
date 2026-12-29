@@ -1,5 +1,11 @@
 # Working on GlassXP
 
+## Shared firmware
+
+- Keep BIOS, virtual devices and reusable desktop firmware in Mu. Keep fan control in Aura. This tree owns guest drivers, board adapters and assembly of the client profile. Never import tools or headers from a sibling legacy Glass checkout.
+- Update the Mu commit and SHA-256 of each deterministic `source.json` together. Rebuild each supported export from the exact Git archive and review its file list before changing the pins. Reject modified inputs and test an offline disposable boot before any live hardware session. Keep RAM boot, lab display access, network and cooling opt-in.
+- Record the firmware hashes, guest edition, stage results, thermal samples and shutdown evidence for each physical test. Separate host verification from hardware qualification.
+
 ## One NT 5 driver stack
 
 - Target the `unified-windows` branch. The primary clients are Windows 2000 Professional SP4 (5.0.2195 i386) and Windows XP Professional x64 Edition SP2 (5.2.3790 AMD64). Keep XP Professional SP3 (5.1.2600 i386) as a regression target. Record results or a specific untested gap for each affected architecture and OS.

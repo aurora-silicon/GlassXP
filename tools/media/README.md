@@ -84,11 +84,15 @@ python3 tools/media/audit_x64.py \
 
 ### 1. Audit guest binaries against both vanilla Windows 2000 SP4 and XP SP3 ISOs (with full PCI NIC & storage inventories)
 
+The auditor walks subdirectories. After `make verify`, keep `build/x64` for the AMD64 command above and stage a fresh i386 directory for this run. The check still rejects any AMD64 binary misplaced in an i386 directory.
+
 ```sh
+x86_build=$(mktemp -d "$PRIVATE/i386.XXXXXXXX")
+rsync -a --exclude=/x64/ build/ "$x86_build/"
 python3 tools/media/nt5_media_audit.py \
   --w2k-iso "$PRIVATE/2000.iso" \
   --xp-iso  "$PRIVATE/xp.iso" \
-  --guest build \
+  --guest "$x86_build" \
   --json results/nt5-media-audit.json \
   --markdown results/nt5-media-audit.md \
   --verbose

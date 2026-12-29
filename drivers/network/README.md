@@ -3,7 +3,7 @@
 Shared Ethernet NIC data path analysis, inbox driver verification matrix, setup
 guidance, and freestanding guest tool (`GXPNET.EXE`) for **x86 Windows 2000 SP4
 (NT 5.0, build 2195)** and **x86 Windows XP SP3 (NT 5.1, build 2600)** running
-under Mu [AuroraCsm](https://github.com/aurora-silicon/mu/tree/b74d4ae8663e7285572f005f0f6b9e4f8d8c3594/Silicon/Apple/AppleSiliconPkg/Application/AuroraCsm/)
+under Mu [AuroraCsm](https://github.com/aurora-silicon/mu/tree/f868b59b1eaf0139c66b9bb896fa5cf1a0cae5de/Silicon/Apple/AppleSiliconPkg/Application/AuroraCsm/)
 on Apple silicon.
 
 The inbox matrix below applies to i386. The [XP x64 SP2](../../docs/xp64.md)
@@ -31,7 +31,7 @@ callback table (`NetTx`, `NetRx`, `NetLinkUp`, `NetGetMac`, `GetTicksNs`):
   `EFI_SIMPLE_NETWORK_PROTOCOL` (`UefiNetTx`, `UefiNetRx`, `UefiNetLinkUp`,
   `UefiNetGetMac`) into `Ops.Net` when `CsmNicEnable` and `HostSnpReady` are set.
 - **Onboard J516c BCM4388 radio bridge** (`firmware/radio/G9Radio.inc`
-  + `csm.patch`): feeds Ethernet II frames (`G9Tx`, `G9Rx`, `G9Link`, `G9Mac`)
+  + Mu’s `Tools/LegacyCsm/radio.patch`): feeds Ethernet II frames (`G9Tx`, `G9Rx`, `G9Link`, `G9Mac`)
   into `Ops.Net` and explicitly enables the opt-in PCnet NIC
   (`Ops.UsePcnet = 1; Ops.DisableNic = 0; Ops.DisablePxe = 1;`).
 
