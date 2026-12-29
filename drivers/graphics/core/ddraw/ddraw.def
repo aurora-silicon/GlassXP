@@ -1,0 +1,15 @@
+LIBRARY DDRAW.DLL
+EXPORTS
+ DirectDrawCreate@12
+ DirectDrawCreateEx@16
+ DirectDrawCreateClipper@12
+ DirectDrawEnumerateA@8
+ DirectDrawEnumerateW@8
+ DirectDrawEnumerateExA@12
+ DirectDrawEnumerateExW@12
+ VidMemInit@20
+ VidMemFini@4
+ VidMemAlloc@12
+ VidMemFree@8
+ VidMemAmountFree@4
+ VidMemLargestFree@4

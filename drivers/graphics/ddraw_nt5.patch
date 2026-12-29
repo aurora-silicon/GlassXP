@@ -1,0 +1,167 @@
+--- a/ddraw.c
++++ b/ddraw.c
+@@ -124,4 +124,6 @@
+     DDSCAPS2 caps;
+     DDPIXELFORMAT pf;
++    DDCOLORKEY nt_key;
++    DWORD nt_has_key;
+     DWORD texture_stage; /* placement hint plus one, or zero if absent */
+     DWORD lost;
+@@ -635,4 +637,6 @@
+     PFN_G9D3DReadPixel fn_read;
+
++    /* The NT bridge returns a valid scan timing only for a live AGX adapter. */
++    if (!g9_timing()) return 0;
+     if (dd->d3d_probed != 0u) {
+         return (dd->hmod_d3d != NULL) ? 1 : 0;
+@@ -640,5 +644,18 @@
+     dd->d3d_probed = 1u;
+
++#ifdef G9DD_HOST_E2E
+     mod = LoadLibraryA("G9XD3D.DLL");
++#else
++    {
++        char path[MAX_PATH];
++        static const char name[] = "G9XD3D.DLL";
++        DWORD n = GetModuleFileNameA(g_ddraw_hinst, path, MAX_PATH);
++        if (!n || n >= MAX_PATH) return 0;
++        while (n && path[n-1u] != '\\' && path[n-1u] != '/') --n;
++        if (!n || n + sizeof(name) > MAX_PATH) return 0;
++        copy_bytes(path + n, name, sizeof(name));
++        mod = LoadLibraryExA(path, NULL, LOAD_WITH_ALTERED_SEARCH_PATH);
++    }
++#endif
+     if (mod == NULL) {
+         return 0;
+@@ -2149,4 +2166,6 @@
+ }
+
++#include "ddraw_blit.inc"
++
+ static HRESULT STDMETHODCALLTYPE surf_Blt(
+     IDirectDrawSurface7 *This,
+@@ -2158,6 +2177,5 @@
+ {
+     const DWORD sync_flags = (DWORD)(DDBLT_WAIT | DDBLT_DONOTWAIT | DDBLT_ASYNC);
+-    const DWORD ckey_flags = (DWORD)(DDBLT_KEYSRC | DDBLT_KEYSRCOVERRIDE |
+-                                     DDBLT_KEYDEST | DDBLT_KEYDESTOVERRIDE);
++    const DWORD ckey_flags = (DWORD)(DDBLT_KEYDEST | DDBLT_KEYDESTOVERRIDE);
+     const DWORD alpha_flags = (DWORD)(DDBLT_ALPHADEST | DDBLT_ALPHADESTCONSTOVERRIDE |
+                                       DDBLT_ALPHADESTNEG | DDBLT_ALPHADESTSURFACEOVERRIDE |
+@@ -2311,7 +2329,7 @@
+     }
+
+-    /* Mode 2: 1:1 rectangle copy (standard copy or DDBLT_ROP with SRCCOPY). */
++    /* Mode 2: copy, optionally scaled or keyed. */
+     {
+-        DWORD allowed = sync_flags | DDBLT_ROP;
++        DWORD allowed = sync_flags | DDBLT_ROP | DDBLT_KEYSRC | DDBLT_KEYSRCOVERRIDE;
+         G9DDSurface7 *src_surf;
+         RECT src;
+@@ -2379,6 +2397,8 @@
+         dst_w = (DWORD)dst.right - (DWORD)dst.left;
+         dst_h = (DWORD)dst.bottom - (DWORD)dst.top;
+-        if (dst_w != src_w || dst_h != src_h) {
+-            return DDERR_NOSTRETCHHW;
++        if (dst_w != src_w || dst_h != src_h ||
++            (dwFlags & (DDBLT_KEYSRC | DDBLT_KEYSRCOVERRIDE))) {
++            return nt_sprite_blt(dst_surf, dst, src_surf, src,
++                                 lpDestRect && has_hwnd_clip, dwFlags, lpDDBltFx);
+         }
+
+@@ -2469,9 +2489,9 @@
+     }
+
+-    if ((dwTrans & (DDBLTFAST_SRCCOLORKEY | DDBLTFAST_DESTCOLORKEY)) != 0u) {
++    if ((dwTrans & DDBLTFAST_DESTCOLORKEY) != 0u) {
+         return DDERR_NOCOLORKEYHW;
+     }
+     mode = dwTrans & ~(DWORD)(DDBLTFAST_WAIT | DDBLTFAST_DONOTWAIT);
+-    if (mode != DDBLTFAST_NOCOLORKEY) {
++    if (mode != DDBLTFAST_NOCOLORKEY && mode != DDBLTFAST_SRCCOLORKEY) {
+         return DDERR_INVALIDPARAMS;
+     }
+@@ -2513,4 +2533,8 @@
+     }
+
++    if (mode == DDBLTFAST_SRCCOLORKEY) {
++        RECT dst = {(LONG)dwX, (LONG)dwY, (LONG)(dwX + bw), (LONG)(dwY + bh)};
++        return nt_sprite_blt(dst_surf, dst, src_surf, src, 0, DDBLT_KEYSRC, NULL);
++    }
+     return execute_rect_copy(dst_surf, dwX, dwY,
+                              src_surf, (DWORD)src.left, (DWORD)src.top,
+@@ -2906,6 +2930,10 @@
+     LPDDCOLORKEY lpDDColorKey)
+ {
+-    (void)This; (void)dwFlags; (void)lpDDColorKey;
+-    return DDERR_NOCOLORKEY;
++    G9DDSurface7 *surf = surface_from_iface(This);
++    if (!surf) return DDERR_INVALIDOBJECT;
++    if (!lpDDColorKey || dwFlags != DDCKEY_SRCBLT) return DDERR_INVALIDPARAMS;
++    if (!surf->nt_has_key) return DDERR_NOCOLORKEY;
++    *lpDDColorKey = surf->nt_key;
++    return DD_OK;
+ }
+
+@@ -3474,6 +3502,18 @@
+     LPDDCOLORKEY lpDDColorKey)
+ {
+-    (void)This; (void)dwFlags; (void)lpDDColorKey;
+-    return DDERR_NOCOLORKEYHW;
++    G9DDSurface7 *surf = surface_from_iface(This);
++    if (!surf) return DDERR_INVALIDOBJECT;
++    if ((dwFlags & ~(DWORD)DDCKEY_COLORSPACE) != DDCKEY_SRCBLT ||
++        (surf->caps.dwCaps & DDSCAPS_ZBUFFER)) return DDERR_NOCOLORKEYHW;
++    if (lpDDColorKey) {
++        DDCOLORKEY key = *lpDDColorKey;
++        if (!(dwFlags & DDCKEY_COLORSPACE))
++            key.dwColorSpaceHighValue = key.dwColorSpaceLowValue;
++        if (key.dwColorSpaceLowValue > key.dwColorSpaceHighValue)
++            return DDERR_INVALIDPARAMS;
++        surf->nt_key = key;
++    }
++    surf->nt_has_key = lpDDColorKey ? 1u : 0u;
++    return DD_OK;
+ }
+
+@@ -5179,4 +5219,6 @@
+         return DDERR_UNSUPPORTED;
+     }
++    if ((lpDDSurfaceDesc->ddsCaps.dwCaps & DDSCAPS_VIDEOMEMORY) && !g9_timing())
++        return DDERR_NODIRECTDRAWHW;
+     /* DDSD_TEXTURESTAGE describes preferred placement. The SDK creates
+      * its lightmap for stage one even on single-stage devices, then uses
+@@ -5975,5 +6017,7 @@
+         drv.dwSize = saved_sz;
+         drv.dwCaps = (DWORD)(DDCAPS_BLT | DDCAPS_BLTCOLORFILL |
+-                             DDCAPS_CANBLTSYSMEM | DDCAPS_CANCLIP);
++                             DDCAPS_CANBLTSYSMEM | DDCAPS_CANCLIP |
++                             DDCAPS_BLTSTRETCH | DDCAPS_COLORKEY);
++        drv.dwCKeyCaps = DDCKEYCAPS_SRCBLT | DDCKEYCAPS_SRCBLTCLRSPACE;
+         if (has_d3d) {
+             drv.dwCaps |= DDCAPS_3D;
+@@ -5996,4 +6040,9 @@
+         drv.dwSSBRops[0xCCu >> 5] = (1u << (0xCCu & 31u));
+         drv.ddsCaps.dwCaps = surf_caps;
++        if (!g9_timing()) {
++            zero_bytes(&drv, (DWORD)sizeof(drv));
++            drv.dwSize = saved_sz;
++            drv.dwCaps = DDCAPS_NOHARDWARE;
++        }
+         copy_bytes(lpDDDriverCaps, &drv, saved_sz);
+     }
+@@ -6463,5 +6512,6 @@
+         return DDERR_INVALIDPARAMS;
+     }
+-    if ((lpDDCaps->dwCaps & (DDSCAPS_NONLOCALVIDMEM | DDSCAPS_OVERLAY)) != 0u ||
++    if (!g9_timing() ||
++        (lpDDCaps->dwCaps & (DDSCAPS_NONLOCALVIDMEM | DDSCAPS_OVERLAY)) != 0u ||
+         (lpDDCaps->dwCaps2 & (DDSCAPS2_CUBEMAP | DDSCAPS2_VOLUME)) != 0u) {
+         if (lpdwTotal != NULL) *lpdwTotal = 0u;
+@@ -6607,5 +6657,5 @@
+
+     zero_bytes(pDDDI, (DWORD)sizeof(*pDDDI));
+-    copy_cstr(pDDDI->szDriver, MAX_DDDEVICEID_STRING, "G9XGPU.DLL");
++    copy_cstr(pDDDI->szDriver, MAX_DDDEVICEID_STRING, "GXPGPU.DLL");
+     copy_cstr(pDDDI->szDescription, MAX_DDDEVICEID_STRING, g9_renderer());
+     pDDDI->liDriverVersion.HighPart = 0x00040000;

@@ -1,0 +1,68 @@
+; GlassXP Opt-In Bounded Bochs VBE Display Miniport INF
+; Targets: Windows 2000 Pro SP4 x86 (NT 5.0) and Windows XP Pro SP3 x86 (NT 5.1)
+; Hardware: AuroraCsm PCI\VEN_1234&DEV_1111 (Bochs VBE Dispi + verified BAR0 LFB)
+; Pairs with unmodified inbox framebuf.dll; never overwrites inbox vga.sys/vgasave.sys.
+
+[Version]
+Signature="$Windows NT$"
+Provider=%Aurora%
+ClassGUID={4D36E968-E325-11CE-BFC1-08002BE10318}
+Class=Display
+DriverVer=12/28/2026,1.0.0.0
+
+[DestinationDirs]
+DefaultDestDir = 11
+GxpVbe.Miniport = 12
+
+[SourceDisksNames]
+1 = %DiskName%,,,
+
+[SourceDisksFiles]
+gxpvbe.sys = 1
+
+; Undecorated Manufacturer models section ensures compatibility with both
+; Windows 2000 Pro SP4 x86 and Windows XP Pro SP3 x86.
+[Manufacturer]
+%Aurora% = Aurora.Mfg
+
+[Aurora.Mfg]
+%GxpVbe.DeviceDesc% = GxpVbe, PCI\VEN_1234&DEV_1111&SUBSYS_11001AF4&REV_02
+%GxpVbe.DeviceDesc% = GxpVbe, PCI\VEN_1234&DEV_1111
+
+[GxpVbe]
+CopyFiles = GxpVbe.Miniport
+
+[GxpVbe.Miniport]
+gxpvbe.sys
+
+[GxpVbe.Services]
+AddService = gxpvbe, 0x00000002, GxpVbe_Service_Inst
+
+[GxpVbe_Service_Inst]
+ServiceType    = 1                  ; SERVICE_KERNEL_DRIVER
+StartType      = 3                  ; SERVICE_DEMAND_START (PnP; never SafeBoot)
+ErrorControl   = 0                  ; SERVICE_ERROR_IGNORE (safe display fallback)
+LoadOrderGroup = Video
+ServiceBinary  = %12%\gxpvbe.sys
+
+[GxpVbe.SoftwareSettings]
+AddReg = GxpVbe_SoftwareDeviceSettings
+
+[GxpVbe_SoftwareDeviceSettings]
+HKR,, InstalledDisplayDrivers,     %REG_MULTI_SZ%, framebuf
+HKR,, VgaCompatible,               %REG_DWORD%,    0
+HKR,, DefaultSettings.BitsPerPel,  %REG_DWORD%,    32
+HKR,, DefaultSettings.XResolution, %REG_DWORD%,    800
+HKR,, DefaultSettings.YResolution, %REG_DWORD%,    600
+HKR,, DefaultSettings.VRefresh,    %REG_DWORD%,    60
+
+[GxpVbe.GeneralConfigData]
+MaximumNumberOfDevices = 1
+MaximumDeviceMemoryConfiguration = 32
+
+[Strings]
+REG_MULTI_SZ = 0x00010000
+REG_DWORD    = 0x00010001
+Aurora       = "Aurora Silicon"
+DiskName     = "GlassXP Opt-In Display Miniport Disk"
+GxpVbe.DeviceDesc = "AuroraCsm Bochs VBE Display Adapter (GlassXP)"

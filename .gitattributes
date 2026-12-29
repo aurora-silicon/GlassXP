@@ -1,0 +1,5 @@
+# Keep the checked, byte-identical CRLF installer file on every build host.
+*.inf -text whitespace=cr-at-eol
+*.png binary
+# Unified diff context lines can consist of a single space.
+*.patch -text whitespace=-blank-at-eol

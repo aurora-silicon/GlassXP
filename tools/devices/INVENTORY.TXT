@@ -1,0 +1,32 @@
+GlassXP guest PCI inventory | NT 5 (Win2k SP4 x86, XP Pro x64 SP2, XP SP3 x86)
+
+TARGET.JSN records the intended Mac target, NT 5 guest scope, and probe
+architecture/execution mode. This package is inventory-only: it enables no
+board-specific drivers, claims no x64 or hardware verification, and cannot
+prove physical hardware identity. Live /chosen/chip-id and /chosen/board-id
+checks remain required separately in ARM64 firmware.
+
+Supported NT 5 guest targets (keep each edition and architecture separate):
+- Primary:       win2k-sp4-x86   (Windows 2000 Pro SP4, NT 5.0.2195, x86)
+- Preferred XP:  winxp-sp2-amd64 (Windows XP Pro x64 SP2, NT 5.2.3790, amd64)
+- Regression XP: winxp-sp3-x86   (Windows XP Pro SP3, NT 5.1.2600, x86)
+
+Run only inside an existing disposable guest matching TARGET.JSN. Copy GXP\
+to C:\ and run from a command prompt:
+
+  C:\GXP\GXPBUS.EXE > C:\GXP\PCIBUS.TXT
+  TYPE C:\GXP\PCIBUS.TXT
+
+On Windows XP Pro x64 Edition SP2 (amd64), GXPBUS.EXE runs under WOW64 and
+emits native architecture (native=amd64 proc=x86 wow64=1) plus NT 5.2.3790
+SP2 workstation evidence (or run C:\GXP\GXPBUS64.EXE when packaged with a
+native amd64 probe). Keep captures strictly separate per edition and
+architecture: x86 captures cannot satisfy winxp-sp2-amd64 validation, and
+Windows Server 2003 (NT 5.2 server) is rejected as XP Pro x64.
+
+Record the OS edition, build, service pack, CPU architecture, AuroraCsm
+firmware commit, guest RAM, and probe SHA-256 alongside PCIBUS.TXT. Guest PCI
+IDs describe only what AuroraCsm presents and may include stale registry
+entries. Confirm active nodes in Device Manager, validate PCIBUS.TXT on the
+host with tools/devices/devices.py --check-inventory, and review all reports
+locally for identifiers before sharing.

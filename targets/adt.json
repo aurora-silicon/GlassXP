@@ -1,0 +1,1428 @@
+{
+  "glass_revision": "e9671ea3a5915aa8f95ff465dbcf0c067b2fc381",
+  "revision": "95ab72681e49537014eccc4dcb8ae57774313e9b",
+  "targets": {
+    "j180d": {
+      "aliases": [
+        "macpro-m2ultra"
+      ],
+      "board_id": null,
+      "extracted": {
+        "13.5": "a8e93bb72da71072a78437149a10dfe065b55b3c5d3a49fc0308eb0ade7565b0",
+        "26.6.2": "26c8eee801fa8fa073ede24d2c0dca9d7d1dd8c1a0a3ca1b18245179ed54d3d0",
+        "27.2": "3100650ef9a4f355ab83c6f87817d39509c837a8722c6ab7c8d5df25637a9ead",
+        "27.3": "5981f4844b4811e4befb281df03154d7264f79762079650393d10a577cc89e37"
+      },
+      "form_factor": "desktop",
+      "glass_family": "t6022",
+      "live": {},
+      "model": "Mac14,8",
+      "soc": "t6022"
+    },
+    "j273": {
+      "board_id": null,
+      "extracted": {
+        "11.0.1": "13992520da83d455cd110b69735d7206c6b736734b5bc1f5401fc9449018c495"
+      },
+      "live": {},
+      "model": null,
+      "soc": "t8027"
+    },
+    "j273a": {
+      "board_id": null,
+      "extracted": {
+        "11.0.1": "c0958516d730f702efbce597b64c8232f3a086ab5feeb29b81c7959e34b72a67"
+      },
+      "live": {},
+      "model": null,
+      "soc": "t8027"
+    },
+    "j274": {
+      "aliases": [
+        "macmini-m1"
+      ],
+      "board_id": 34,
+      "extracted": {
+        "11.0.1": "40b608d84d101527e6b603108fd4caf262dc2cbeb1d782781ac60baba7a6173e",
+        "13.5": "79f8d34fc1d513c86bbe745eaede1fb717facb7f1bf3d4201e7bf8c2aeab32a7",
+        "26.6.2": "1864d3c337b4b699c881fca039c5f951c48a48b7f46dcbb2255d7e376845c4a2",
+        "27.2": "a5793effd0806333f3dfb8f3af353451eec8ffc4d0b95c6ff2ab66dbaa07e18b",
+        "27.3": "cfad80fdbd4863ed5cdad648ee1951aaecf507ccdf89b284c0ae44b93924941c"
+      },
+      "form_factor": "desktop",
+      "glass_family": "t8103",
+      "live": {
+        "27.2": "e032e6c41d714b30662fd20cc97d799b99179c49fb85294d5a74e75f6c9bb563"
+      },
+      "live_nodes": [
+        "aic",
+        "dart-dcp",
+        "dart-disp0",
+        "dcp",
+        "gfx-asc",
+        "sgx",
+        "smc",
+        "usb-drd0",
+        "usb-drd1"
+      ],
+      "model": "Macmini9,1",
+      "soc": "t8103"
+    },
+    "j293": {
+      "aliases": [
+        "mbp13-m1"
+      ],
+      "board_id": null,
+      "extracted": {
+        "11.0.1": "862cb53e17fabade02c737e5fcd426fe33ae196e1085acab483c7139fe1e014f",
+        "13.5": "3addc1bb9689b530571b51c7045b227c09f13773b8e929491e437ded50fefe01",
+        "26.6.2": "8a98090d1b914dcaff4504203f23ae7ddb4068e4473d663d658a9b6602a08eb3",
+        "27.2": "abcd09d2c44215f31a426635c0bfc20dea53aae967bf65ac31d74ce92edc6456",
+        "27.3": "05bdc597d70858e7114d9bd339af950ac0aacd314a7477dc59a34a15568a126c"
+      },
+      "form_factor": "laptop",
+      "glass_family": "t8103",
+      "live": {},
+      "model": "MacBookPro17,1",
+      "soc": "t8103"
+    },
+    "j313": {
+      "aliases": [
+        "mba-m1",
+        "mba13-m1"
+      ],
+      "board_id": 38,
+      "extracted": {
+        "11.0.1": "f59d6094ff6876123b5597e08925be3eb764f1cbac92652cea4d1f6bccd4cb95",
+        "13.5": "f5da8b0805eee248638c087df13cb94e3837ebef41f937a5b255c6f67d946b74",
+        "26.6.2": "90c8c40896c0512ba48964dc02f95cdfdefea849c2d33183ea020a9a48ad0707",
+        "27.2": "20b60b0f9e11ec62db47473742cfa95c9939406ef05b4d455ac2f1490112dcca",
+        "27.3": "4e1468e6d1d5383ed4bd6c3d5d17086c69def2b70ce156faeb968fd5d7438827"
+      },
+      "form_factor": "laptop",
+      "glass_family": "t8103",
+      "live": {
+        "27.2": "d07af7acc71e340ce362e7eb7d1d1a2cccda48a4b8178c50858876e89d95dc54"
+      },
+      "live_nodes": [
+        "aic",
+        "dart-dcp",
+        "dart-disp0",
+        "dcp",
+        "gfx-asc",
+        "sgx",
+        "smc",
+        "usb-drd0",
+        "usb-drd1"
+      ],
+      "model": "MacBookAir10,1",
+      "soc": "t8103"
+    },
+    "j314c": {
+      "aliases": [
+        "mbp14-m1max"
+      ],
+      "board_id": null,
+      "extracted": {
+        "13.5": "5f2d5b73eec4d6bb860e1b898295f32867bddd706bc936399513caf257cab5ec",
+        "26.6.2": "5fca6482eec20f348d403d801fc43b4be0805a973cf3a9ed4a7b5577f0aa335f",
+        "27.2": "8c506981b01c4a8dbe97557cecbd26ac856a9379356722f8e6beaa9046ee5ca4",
+        "27.3": "5d4ce529b50c85b7b8bed109aef6928266d70c3271401086cd40907b7f3b0188"
+      },
+      "form_factor": "laptop",
+      "glass_family": "t6001",
+      "live": {},
+      "model": "MacBookPro18,4",
+      "soc": "t6001"
+    },
+    "j314s": {
+      "aliases": [
+        "mbp14-m1pro"
+      ],
+      "board_id": null,
+      "extracted": {
+        "13.5": "939241e38d387fa12ba6265fdcd7a6ad6e2a3b5c6533413999f84cd10d5bcd92",
+        "26.6.2": "bca35fa976d6cea24ae4f2604e4aa916e50ab6340470863c87e63e86983b0e59",
+        "27.2": "ce153312a1d01a5b0aa24aa0bf6c08e3004bc1b78a33cac7b54af93c6689701f",
+        "27.3": "f9e9e7014abc5000ece82eb486fee86432649fe4db298650d8ca704c83509ce1"
+      },
+      "form_factor": "laptop",
+      "glass_family": "t6000",
+      "live": {},
+      "model": "MacBookPro18,3",
+      "soc": "t6000"
+    },
+    "j316c": {
+      "aliases": [
+        "mbp16-m1max"
+      ],
+      "board_id": null,
+      "extracted": {
+        "13.5": "29469a774e006176ae5d87c6903e1ab9aafcf7b5de58f29f62a2d36d2a3a054f",
+        "26.6.2": "ce0a8b82ad10dc854be55d63d0d82e52fd30060d771ffe1988e16ded4816ab51",
+        "27.2": "03096e24b3ad1239f85c1e8ddc4299ebb5f407a17e823ed5022e23b846f75926",
+        "27.3": "8bfacf5920927b80d0a5e76754ff87069601c71af68bcfab3b8dba43e99ab0b0"
+      },
+      "form_factor": "laptop",
+      "glass_family": "t6001",
+      "live": {},
+      "model": "MacBookPro18,2",
+      "soc": "t6001"
+    },
+    "j316s": {
+      "aliases": [
+        "mbp16-m1pro"
+      ],
+      "board_id": 10,
+      "extracted": {
+        "13.5": "cb046faf1434b73bb56b79f51a0c91a9881496b41ce4a5a747a1d26ffef3c56f",
+        "26.6.2": "f9fcd652697bceb7f75818f999ec44dd5d4436d8b21a2640aa6a247fcc049e40",
+        "27.2": "66742ac078749d6178f380d789532c44a907d47e20a8a00bf021a13fc9d907e7",
+        "27.2.1": "66742ac078749d6178f380d789532c44a907d47e20a8a00bf021a13fc9d907e7",
+        "27.3": "01f12e20435f7cdb82929a920020530ae4f3475728e3aa45e0b66c7315228153"
+      },
+      "form_factor": "laptop",
+      "glass_family": "t6000",
+      "live": {
+        "13.5": "4dbf32c78d1e2d755e797e77175f8d860e31b4915771acf15eb608ca5e6aea96"
+      },
+      "live_nodes": [
+        "aic",
+        "dart-dcp",
+        "dart-disp0",
+        "dcp",
+        "gfx-asc",
+        "sgx",
+        "smc",
+        "usb-drd0",
+        "usb-drd1",
+        "usb-drd2"
+      ],
+      "model": "MacBookPro18,1",
+      "soc": "t6000"
+    },
+    "j375c": {
+      "aliases": [
+        "macstudio-m1max"
+      ],
+      "board_id": null,
+      "extracted": {
+        "13.5": "816bece1c0a555cba3aad3d1d20629b91a5acbd086c19beaaafcb9ccb39076ba",
+        "26.6.2": "b0b43cd583687f4faef87c75bb8edc97d2e53a5eb393dae22c8e9f6efe2c1549",
+        "27.2": "327dca557e0d37b2dbc0b308e5317ae6df6983902fdae5f03efff3e392a6c204",
+        "27.3": "8662948ab49645576ffbfb3f097d2eeb53e62aa6ef2bf7837635da42f3d829ca"
+      },
+      "form_factor": "desktop",
+      "glass_family": "t6001",
+      "live": {},
+      "model": "Mac13,1",
+      "soc": "t6001"
+    },
+    "j375d": {
+      "aliases": [
+        "macstudio-m1ultra"
+      ],
+      "board_id": null,
+      "extracted": {
+        "13.5": "25f78b26916b64b7979f8fd754bd934fe3c7cbe31b56d2a3b5eebd2a089fd188",
+        "26.6.2": "493146c4af220d25e4f178fd5dd7eee8371f253222f32e0a19b79cf97652defb",
+        "27.2": "fe13020d84b185ba7cc88199f0b74ce41fe26f7eb564dd83c85a3533fa216fff",
+        "27.3": "577256f567046389df7b9cf74fe1eb65682d06e6c3abb91d720c815a8ce3b31c"
+      },
+      "form_factor": "desktop",
+      "glass_family": "t6002",
+      "live": {},
+      "model": "Mac13,2",
+      "soc": "t6002"
+    },
+    "j413": {
+      "aliases": [
+        "mba13-m2"
+      ],
+      "board_id": 40,
+      "extracted": {
+        "13.5": "2f6230f8f2d36eac7ecaf32570f34859f433b4ff70ed6b9bee8e663abd0313f2",
+        "27.2.1": "0a6169b95838e5a121c76ca4c9cde2693ae244a8d161e755aae8b423c4bb8f4f",
+        "27.3": "fbd91c83ac60ab9f154cd5c9901dab06886000e18b81de454c48c5345a42518c"
+      },
+      "form_factor": "laptop",
+      "glass_family": "t8112",
+      "live": {
+        "13.5": "4c212f166ed55f35b0cc425dfabef8f3fe9773293d0af732d646573a1eba76e3",
+        "27.2": "57e1f43e930cfa169a185651fa87daf6451c6e859b38fd1bf8d5dcafef0ca73e"
+      },
+      "live_nodes": [
+        "aic",
+        "dart-dcp",
+        "dart-disp0",
+        "dcp",
+        "gfx-asc",
+        "mtp",
+        "sgx",
+        "smc",
+        "usb-drd0",
+        "usb-drd1"
+      ],
+      "model": "Mac14,2",
+      "soc": "t8112"
+    },
+    "j414c": {
+      "aliases": [
+        "mbp14-m2max"
+      ],
+      "board_id": null,
+      "extracted": {
+        "13.5": "284703d6ecaccfe63a288b3091f0b9e92c9c2a9f8dd302d8f6232e88fea102ff",
+        "26.6.2": "0ade4f63ce681b281ab00ca72158cc54f58a7286a8a6360005535809411d21a6",
+        "27.2": "fc8ecc2675c156c67d8686d97e25c4a4ea2e4a0a83b3c60018f86bec03c2091f",
+        "27.3": "832057f8dfa5c1d91af788514f76f8d70f1f4f43eac37268c44ac578c245820d"
+      },
+      "form_factor": "laptop",
+      "glass_family": "t6021",
+      "live": {},
+      "model": "Mac14,5",
+      "soc": "t6021"
+    },
+    "j414s": {
+      "aliases": [
+        "mbp14-m2pro"
+      ],
+      "board_id": 4,
+      "extracted": {
+        "13.5": "6a678edab5aef44941d17b6591575785142c53247a9db49e1cf380d5657e040b",
+        "26.6.2": "30b9e9d2309e2165600017eb217a4969ead58fb1558750c434aab09fc3c5169e",
+        "27.2": "cfa7748e0ee40d3526c8882d66ab5c44439491f77b0de8ec8937716464cdaa40",
+        "27.3": "8962afa2024b2d3336eb0bf3a609e97fe0a16be38b7127c2ff09398493257ab6"
+      },
+      "form_factor": "laptop",
+      "glass_family": "t6020",
+      "live": {
+        "13.5": "8133abe7737fc229cdee91bdf8e7ad4e9c4bb76629598829ef439b1395e482dd",
+        "27.2": "3ece1f493726333b457ca4d46e460bf5a5e3d09b1c7c0a53d31025f35a5bd20a"
+      },
+      "live_nodes": [
+        "aic",
+        "dart-disp0",
+        "gfx-asc",
+        "mtp",
+        "sgx",
+        "smc",
+        "usb-drd0",
+        "usb-drd1",
+        "usb-drd2"
+      ],
+      "model": "Mac14,9",
+      "soc": "t6020"
+    },
+    "j415": {
+      "aliases": [
+        "mba15-m2"
+      ],
+      "board_id": null,
+      "extracted": {
+        "13.5": "f6589bc1470c63c53c91921612ee26f74d5784c33e7f52dcbe58105e40410508",
+        "26.6.2": "5960c95d54366cfa8a2d82c40281946434c287d55a44903564413fed0f331323",
+        "27.2": "01768fd410418719facb42c6c7995561931915f4e7ec3dc834dacdd0aa9e392e",
+        "27.3": "0a08565daadf7a95d77a10620e974882ab13f6a7891e65f7864e78da7565728a"
+      },
+      "form_factor": "laptop",
+      "glass_family": "t8112",
+      "live": {},
+      "model": "Mac14,15",
+      "soc": "t8112"
+    },
+    "j416c": {
+      "aliases": [
+        "mbp16-m2max"
+      ],
+      "board_id": null,
+      "extracted": {
+        "13.5": "b6cf5a6047babf8e90f99248406dbdc3e2872514062726c51097bf0f801f154b",
+        "26.6.2": "ab19839f1b9e23169b8c636d28d4fc10f06577f21e330031ae12945fd5170c6c",
+        "27.2": "e811aabdd6eb89524eb9ba855163e7ee6bd3d9a064f2c28d35fc39532084d89a",
+        "27.3": "39d3803b4240c1e0454f7b256de780782ec2c12e4a8b7071d50faa4b9de1cb70"
+      },
+      "form_factor": "laptop",
+      "glass_family": "t6021",
+      "live": {},
+      "model": "Mac14,6",
+      "soc": "t6021"
+    },
+    "j416s": {
+      "aliases": [
+        "mbp16-m2pro"
+      ],
+      "board_id": null,
+      "extracted": {
+        "13.5": "352be7b789726459d229bfcf30f94706fa54c1cf9f9cfd489f484d2f086639f6",
+        "26.6.2": "a32e8e0169a7d48203f07f6942ca2660593f3b0871ad431588bcc0e19478a6e8",
+        "27.2": "c2ddeaf72a879f78fd0f9fc0d762be3083dee0ad3168a5144c5d4fe54cd3a537",
+        "27.3": "53612417bb03d16c4dd933da5fd513a4c1cb8be57c3849c64069bb4281a81e3c"
+      },
+      "form_factor": "laptop",
+      "glass_family": "t6020",
+      "live": {},
+      "model": "Mac14,10",
+      "soc": "t6020"
+    },
+    "j433": {
+      "aliases": [
+        "imac24-m3-2p"
+      ],
+      "board_id": null,
+      "extracted": {
+        "26.6.2": "a01863b1d469cad8a1eecaad705ce3324595a1db38ffd6d5e5d03e65a923d2d6",
+        "27.2": "c5c23cfdc74fe4872a01e0184330ee85b418e02f187b2b196be46b6bc009f559",
+        "27.3": "8dcd2b7b3487f5a805c3cacc7ec1785a36e0eac5bc9f78b1c9c8f0926983eaaa"
+      },
+      "form_factor": "imac",
+      "glass_family": "t8122",
+      "live": {},
+      "model": "Mac15,4",
+      "soc": "t8122"
+    },
+    "j434": {
+      "aliases": [
+        "imac24-m3-4p"
+      ],
+      "board_id": null,
+      "extracted": {
+        "26.6.2": "26951a93c9b8f450ce74525cd41172df4db63198d329b480a0eee90238f7eaf4",
+        "27.2": "abd150b737f372d34005739f5fdc0d20591f6ee875c19dea78aeea59926390e9",
+        "27.3": "e36ba75e45f62b87b4d3b2b2c6a6d52d49b04087dc0000f1ca9b8d4f33786b07"
+      },
+      "form_factor": "imac",
+      "glass_family": "t8122",
+      "live": {},
+      "model": "Mac15,5",
+      "soc": "t8122"
+    },
+    "j456": {
+      "aliases": [
+        "imac24-m1-4p"
+      ],
+      "board_id": null,
+      "extracted": {
+        "13.5": "ebd43635155bc601a54efef92689fd3cefdf72d42bf8c58d5d9f458a058b25ac",
+        "26.6.2": "65a5d32692ab6719c9f6ca3c324cdf96284aa39b57d9d9ad06a68670876b3f2f",
+        "27.2": "45660dab71cd017f354f6b76f44215dab14a86ea549bc85c2ab41d424f557c57",
+        "27.3": "9f1ea50e9f0f84ad215e68618916cdca071e97f9b73f83e10cc074f0bc10c1c5"
+      },
+      "form_factor": "imac",
+      "glass_family": "t8103",
+      "live": {},
+      "model": "iMac21,1",
+      "soc": "t8103"
+    },
+    "j457": {
+      "aliases": [
+        "imac24-m1-2p"
+      ],
+      "board_id": null,
+      "extracted": {
+        "13.5": "1a631ad74990c483231e1dfde60c11ab74827746b22736fd139814baa7b9430d",
+        "26.6.2": "3d9c89967b03a14ba3dd464da16a9f35c9ac38f3aef845eff63380f696159b11",
+        "27.2": "7945b5c5c6851b666ef28ffab14e529a9bc440216a0be54e87e81da86fea9483",
+        "27.3": "b192d95f81133823a992daa454eccfa5850060ef1adc4b58dd9111ed8a462790"
+      },
+      "form_factor": "imac",
+      "glass_family": "t8103",
+      "live": {},
+      "model": "iMac21,2",
+      "soc": "t8103"
+    },
+    "j473": {
+      "aliases": [
+        "macmini-m2"
+      ],
+      "board_id": 36,
+      "extracted": {
+        "13.5": "23f48c16466845709f0f385a191e7fa27e2b816fcac72d88ed3098b23e28d9f0",
+        "26.6.2": "3192d5fa887f124de6e2c8da0efa174425000b2aac447087fe82b753a26dc884",
+        "27.3": "a0c6ea49a7249c2d4ba4843f884712c8a686009e2d62b0fac4b68ec8bd4c1143"
+      },
+      "form_factor": "desktop",
+      "glass_family": "t8112",
+      "live": {
+        "27.2": "7a259c9e5c09f0d47a642797c8c4536354f15e4cdb28a2e6a3b5cb9c5fe77ff6"
+      },
+      "live_nodes": [
+        "aic",
+        "dart-dcp",
+        "dart-disp0",
+        "dcp",
+        "gfx-asc",
+        "sgx",
+        "smc",
+        "usb-drd0",
+        "usb-drd1"
+      ],
+      "model": "Mac14,3",
+      "soc": "t8112"
+    },
+    "j474s": {
+      "aliases": [
+        "macmini-m2pro"
+      ],
+      "board_id": null,
+      "extracted": {
+        "13.5": "ac84dff9104956fa04c5c2bb593437dceb5e2cd555abf730e69b823b4fdf4147",
+        "26.6.2": "b724044601957de6f01bc97cdf9c429957e859a010140ffaffb9596f77930802",
+        "27.2": "55147373312ecf5012d271728321340786d1c4217388d506fef4f5fa634a4e61",
+        "27.3": "453169a2ad330c0ed548865d1fe60fc4632e5edf9b26fbe2e7046f65e26450de"
+      },
+      "form_factor": "desktop",
+      "glass_family": "t6020",
+      "live": {},
+      "model": "Mac14,12",
+      "soc": "t6020"
+    },
+    "j475c": {
+      "aliases": [
+        "macstudio-m2max"
+      ],
+      "board_id": null,
+      "extracted": {
+        "13.5": "5920f126b96233106276d5b7d7f52e17aed6a72183ec4a0581eb781babc5983a",
+        "26.6.2": "fb7a12231173c6697bfcd3f6fe8e69bc4744860b5915aa7cde7be2857059977c",
+        "27.2": "f05750ade0736dba0cc6dd1d9fe57645326324696f2fd560dc74f21b42d8adae",
+        "27.3": "0f4679709b83fa9b823078ee160da9f6bfc3dbe83b488f746344c15a9a937efb"
+      },
+      "form_factor": "desktop",
+      "glass_family": "t6021",
+      "live": {},
+      "model": "Mac14,13",
+      "soc": "t6021"
+    },
+    "j475d": {
+      "aliases": [
+        "macstudio-m2ultra"
+      ],
+      "board_id": null,
+      "extracted": {
+        "13.5": "e3d11e4b0f28dc3a9b0ce021174efac3e60e4daabcfbd60a17fb717335ea846c",
+        "26.6.2": "54e729ca3faf84e96cae414667a986ae9a237be0bb4818f151dfab506c943fb9",
+        "27.2": "60f4e18dc32d033f434c5c74e17f76be01b39d7049b0c638e730592fe9df869e",
+        "27.3": "06acc0c31b17b97623905b589aee0e9c3e36a616f4d46fb70adb6f8f606a6f1c"
+      },
+      "form_factor": "desktop",
+      "glass_family": "t6022",
+      "live": {},
+      "model": "Mac14,14",
+      "soc": "t6022"
+    },
+    "j493": {
+      "aliases": [
+        "mbp13-m2"
+      ],
+      "board_id": null,
+      "extracted": {
+        "13.5": "13dfdba81ad07eef263f7f770fd695b85c42ddb4e8b9acb3bb1dde4815d4fad9",
+        "26.6.2": "28ddec49643841aa5e80e01da758e56889b5e8a0e91fba8da8a0f6d07aae3002",
+        "27.2": "a073bc5ebf31fec0ade91df1eb59df931b30023147f116032f06dd329453c2e1",
+        "27.3": "edd62741e551977712ce2df5935054024ed4143471012b899932db566c009514"
+      },
+      "form_factor": "laptop",
+      "glass_family": "t8112",
+      "live": {},
+      "model": "Mac14,7",
+      "soc": "t8112"
+    },
+    "j504": {
+      "aliases": [
+        "mbp14-m3"
+      ],
+      "board_id": null,
+      "extracted": {
+        "26.6.2": "ca427e241ef6212f970a74792133ded76965c88cf4b89ec7f1609e43c32462d6",
+        "27.2": "74835e68babb74077e8e97d182d50532926fa876312872628c6c494eefeee8ee",
+        "27.3": "5b00176ebbdfeea47353ba8bf794b7fecb9d1e2d6e28bc9f874e43d1483ceeab"
+      },
+      "form_factor": "laptop",
+      "glass_family": "t8122",
+      "live": {},
+      "model": "Mac15,3",
+      "soc": "t8122"
+    },
+    "j514c": {
+      "aliases": [
+        "mbp14-m3max"
+      ],
+      "board_id": null,
+      "extracted": {
+        "26.6.2": "13b82f76496e665facb026ee94fb908c9c7de1bcb8df7291d57059e6f9ef5ffc",
+        "27.2": "2067b000a29b6d830b32b4a5338803c689803e16f8296125791d6aae6bdbc66f",
+        "27.3": "50d101ddd95db9b7feed2622aa5c9447d1ccb71180d78e9cf086f7cb811583da"
+      },
+      "form_factor": "laptop",
+      "glass_family": "t6031",
+      "live": {},
+      "model": "Mac15,8",
+      "soc": "t6031"
+    },
+    "j514m": {
+      "aliases": [
+        "mbp14-m3max-14c"
+      ],
+      "board_id": null,
+      "extracted": {
+        "26.6.2": "88035aeff0576e69ee84419f2f440261d7900ee361d926032fb0b11ad3d854a5",
+        "27.2": "72132a932e87968389cde12f2c72c9f9eb92b9fd74f4ef51216d69e41617d9be",
+        "27.3": "370b41dc6bcf0794948e83375235b06a47670eeebc30177fd9bb46876fff2972"
+      },
+      "form_factor": "laptop",
+      "glass_family": "t6034",
+      "live": {},
+      "model": "Mac15,10",
+      "soc": "t6034"
+    },
+    "j514s": {
+      "aliases": [
+        "mbp14-m3pro"
+      ],
+      "board_id": 4,
+      "extracted": {
+        "26.6.2": "a908c3c78882644c1177d5da5d8c917233c909a0bf77a956a51a9bf788e12a01",
+        "27.2": "60dbcc6ed701a1c283a2e1f25c1fe8a597951d875cbb87d6394c662b83b032d0",
+        "27.3": "844c6f23d96f2a79772ef6518dde75814a521c9d1d548bf9aa21b391ce534e5a"
+      },
+      "form_factor": "laptop",
+      "glass_family": "t6030",
+      "live": {
+        "27.2": "a3663ff76712bfbc22050f2e0149f36d0241bcea638d04a8ab15777e1607e7cb"
+      },
+      "live_nodes": [
+        "aic",
+        "dart-dcp",
+        "dart-disp0",
+        "dcp",
+        "gfx-asc",
+        "mtp",
+        "sgx",
+        "smc",
+        "usb-drd0",
+        "usb-drd1",
+        "usb-drd2"
+      ],
+      "model": "Mac15,6",
+      "soc": "t6030"
+    },
+    "j516c": {
+      "aliases": [
+        "mbp16-m3max"
+      ],
+      "board_id": 70,
+      "extracted": {
+        "26.6.2": "d0bd2db3bfbd60e37af9180e87d70ca4300e716b0852ee11f2e50bd179ce95c8",
+        "27.2": "9de93879195c8fc6657542e2ff313d9102cf0bb31bd224cc01e0a4a234f83e91",
+        "27.3": "9be68195df2463d9deab90df580f880f5dcf97d49ea5f3da321d028320197299"
+      },
+      "form_factor": "laptop",
+      "glass_family": "t6031",
+      "live": {
+        "27.2": "433903627b5905721938c320365a6a7c37c6e6a618ab01e71759b96fc6ad1902"
+      },
+      "live_nodes": [
+        "aic",
+        "dart-dcp",
+        "dart-disp0",
+        "dcp",
+        "gfx-asc",
+        "mtp",
+        "sgx",
+        "smc",
+        "usb-drd0",
+        "usb-drd1",
+        "usb-drd2"
+      ],
+      "model": "Mac15,9",
+      "soc": "t6031"
+    },
+    "j516m": {
+      "aliases": [
+        "mbp16-m3max-14c"
+      ],
+      "board_id": null,
+      "extracted": {
+        "26.6.2": "6928c6af040b3694cea6c13c925fcc71542a876287aecaf12fe2f902e9478ba8",
+        "27.2": "2925b581901c7beb713aad915a33402086cc9bd6f547703ff5583ec2935f63de",
+        "27.3": "fe332c0cd015c1856dc2bb904fa2037af1a6552d3a6998edf288b12d960c2cc0"
+      },
+      "form_factor": "laptop",
+      "glass_family": "t6034",
+      "live": {},
+      "model": "Mac15,11",
+      "soc": "t6034"
+    },
+    "j516s": {
+      "aliases": [
+        "mbp16-m3pro"
+      ],
+      "board_id": 6,
+      "extracted": {
+        "26.6.2": "e65a233ba1d9a1a0ebf1340d4fa327b85938fbed3003f5cf2b1d2cca4a989b8e",
+        "27.2": "db943e7ed441bfed41ed15d4b4c4406183c241e86a55e45e8327bb34e92f8f8c",
+        "27.3": "4f50dd9ca2a6e5e1fcfc281cc0975dc8d92a1fec6b4c2d6389592926b308f98d"
+      },
+      "form_factor": "laptop",
+      "glass_family": "t6030",
+      "live": {
+        "27.2": "d5d8c7a9dc95f7278a44a90f44e70d263e6c6a4df248c4f0a5ae360b5669b681"
+      },
+      "live_nodes": [
+        "aic",
+        "dart-dcp",
+        "dart-disp0",
+        "dcp",
+        "gfx-asc",
+        "mtp",
+        "sgx",
+        "smc",
+        "usb-drd0",
+        "usb-drd1",
+        "usb-drd2"
+      ],
+      "model": "Mac15,7",
+      "soc": "t6030"
+    },
+    "j575c": {
+      "aliases": [
+        "macstudio-m4max"
+      ],
+      "board_id": null,
+      "extracted": {
+        "26.6.2": "53958bb5e9fd81bd7b1124a3d1c1993c7a0623bfae2ce8e81ca156430c5f2140",
+        "27.2": "145cdb8af9452e4856d9402d49d5ecf8b1631e28e0b5b7c47bfb7ecdffe91523",
+        "27.3": "31695e57ba29c07a2d73f8b359f211aaced172ef3477c51bf570ca8cb25523c4"
+      },
+      "form_factor": "desktop",
+      "glass_family": "t6041",
+      "live": {},
+      "model": "Mac16,9",
+      "soc": "t6041"
+    },
+    "j575d": {
+      "aliases": [
+        "macstudio-m3ultra"
+      ],
+      "board_id": null,
+      "extracted": {
+        "26.6.2": "32b92cbcc4dbf7f4f71e26f080172e8abfc014d41f306f5b36c455e4784937f2",
+        "27.2": "daf4294a9b92ac33f183753f28430af03b9e71070ca4c94b767d2f865ce55b1c",
+        "27.3": "f040daac46f2e5936b59328302cc96a368a4f179dad2bdefcd70c649bff7d909"
+      },
+      "form_factor": "desktop",
+      "glass_family": "t6032",
+      "live": {},
+      "model": "Mac15,14",
+      "soc": "t6032"
+    },
+    "j604": {
+      "aliases": [
+        "mbp14-m4"
+      ],
+      "board_id": null,
+      "extracted": {
+        "26.6.2": "7c10904786c502a3472805b46639697d40d0b44b0cb21d618e56fa82418a57d0",
+        "27.2": "616c0270709614b89007a2ce826c6612827a58d3cfb9fad26ec7d22a6463ac0f",
+        "27.3": "81b27dc61105c36f5171dc2a0b784f73f9e3302c80508450d5e26d25976e4c09"
+      },
+      "form_factor": "laptop",
+      "glass_family": "t8132",
+      "live": {},
+      "model": "Mac16,1",
+      "soc": "t8132"
+    },
+    "j613": {
+      "aliases": [
+        "mba13-m3"
+      ],
+      "board_id": null,
+      "extracted": {
+        "26.6.2": "08487586bd857cd23e1a21ca73f7a7044e3333cac5df7f3318be80a1030e4f5d",
+        "27.2": "5c9c168c62a70578a844c7220a1081b92152e7a53e70e2e5820583ec0b2b30c0",
+        "27.3": "e39b562e1f1e588891b79dffbf5ff46f82ed7844c790d700b59a5cc350aa2981"
+      },
+      "form_factor": "laptop",
+      "glass_family": "t8122",
+      "live": {},
+      "model": "Mac15,12",
+      "soc": "t8122"
+    },
+    "j614c": {
+      "aliases": [
+        "mbp14-m4max"
+      ],
+      "board_id": null,
+      "extracted": {
+        "26.6.2": "6a1b4a8f6ec5460ba976dcf6c266c07a9f641aff1ea5b4893af9247971c5a6af",
+        "27.2": "db9fa9c9cb4b273ee856e2d3195bfb144694f755eb69439cbac603d7840e06ff",
+        "27.3": "4061e57efd430cbe1e37eee0a20c098fd478e711d6cfafc3df409da332febffb"
+      },
+      "form_factor": "laptop",
+      "glass_family": "t6041",
+      "live": {},
+      "model": "Mac16,6",
+      "soc": "t6041"
+    },
+    "j614s": {
+      "aliases": [
+        "mbp14-m4pro"
+      ],
+      "board_id": 4,
+      "extracted": {
+        "26.6.2": "72af9fbf337f9579549b5fb2d0bca8fdf48cfe641ac4d232218b24a34e5ba9cc",
+        "27.2": "762eed5b2c0fb8ef6e7a6a03d164d6c729f8cfddcc8b81af28d143c49a97cefa",
+        "27.3": "5ff27eaa2296e1da1a6f72e71e152fc3629e829d99e1c928ac217241bdc1bac3"
+      },
+      "form_factor": "laptop",
+      "glass_family": "t6040",
+      "live": {
+        "26.6.2": "2ce646d5ff124560c133bc652d2c60b54ac949acbac9fcec3f1e0861fe70bc98"
+      },
+      "live_nodes": [
+        "aic",
+        "dart-dcp",
+        "dart-disp0",
+        "dcp",
+        "gfx-asc",
+        "mtp",
+        "sgx",
+        "smc",
+        "usb-drd0",
+        "usb-drd1",
+        "usb-drd2"
+      ],
+      "model": "Mac16,8",
+      "soc": "t6040"
+    },
+    "j615": {
+      "aliases": [
+        "mba15-m3"
+      ],
+      "board_id": 50,
+      "extracted": {
+        "26.6.2": "06977122cd05a0ceb1093f38b1153c72e0173ef6ec9fd2a2445de806b98557d1",
+        "27.3": "3a526c2f6b8b74cd566892ed81071af8d16912c93957050846fd01d511f8c481"
+      },
+      "form_factor": "laptop",
+      "glass_family": "t8122",
+      "live": {
+        "27.2": "25a87aea2ab440dd7c8f76a138eb9e86613f405ca0a58b6337dcd3ea7efbd66b"
+      },
+      "live_nodes": [
+        "aic",
+        "dart-dcp",
+        "dart-disp0",
+        "dcp",
+        "gfx-asc",
+        "mtp",
+        "sgx",
+        "smc",
+        "usb-drd0",
+        "usb-drd1"
+      ],
+      "model": "Mac15,13",
+      "soc": "t8122"
+    },
+    "j616c": {
+      "aliases": [
+        "mbp16-m4max"
+      ],
+      "board_id": 6,
+      "extracted": {
+        "26.6.2": "a4364ecbec5ce67d23260ab3a4994ba3b2fd5a0e44760fa46fbbaa77fc9b656a",
+        "27.2": "5d76ca7bdc429a4f7169a8c9e69f9c14103fefdd8fcb4e4105a4d8e937b9f9ce",
+        "27.3": "73f66e95d3f3d71a865fc5723a62773fb034dd23198d0b2d4a3edd87278aed69"
+      },
+      "form_factor": "laptop",
+      "glass_family": "t6041",
+      "live": {
+        "26.6.2": "278bea96c7ab6b4f08cf0dcccc670495fb0a917b3285902781668fa0ef07a1fe",
+        "27.2": "f751addf5cf826e7397fb670614356a7490deafb76443f432ce49e3b3d1d8904"
+      },
+      "live_nodes": [
+        "aic",
+        "dart-dcp",
+        "dart-disp0",
+        "dcp",
+        "gfx-asc",
+        "mtp",
+        "sgx",
+        "smc",
+        "usb-drd0",
+        "usb-drd1",
+        "usb-drd2"
+      ],
+      "model": "Mac16,5",
+      "soc": "t6041"
+    },
+    "j616s": {
+      "aliases": [
+        "mbp16-m4pro"
+      ],
+      "board_id": 6,
+      "extracted": {
+        "26.6.2": "6d73854a2cb35fdbc58848773266d56d7cb3e34f733f945b895e14b8236371d9",
+        "27.2": "3fc147573877a73f611ea7758faef4b9327d37c6a08bc78d5bc020eb8cdc895d",
+        "27.2.1": "3fc147573877a73f611ea7758faef4b9327d37c6a08bc78d5bc020eb8cdc895d",
+        "27.3": "dadd6a68ddc996d7a01ef712ade1aa34b3c99d003b807006ad99e00a7fb22c3b"
+      },
+      "form_factor": "laptop",
+      "glass_family": "t6040",
+      "live": {
+        "26.6.2": "298fe7e6030c92b84aed4021b8dfb74948e1572678b733af334f069a8ad62df4",
+        "27.2": "ddd5099ccfc9799ad5bba7d36a4885af6ad416be3eee2d60d724a649682f95b3"
+      },
+      "live_nodes": [
+        "aic",
+        "dart-dcp",
+        "dart-disp0",
+        "dcp",
+        "gfx-asc",
+        "mtp",
+        "sgx",
+        "smc",
+        "usb-drd0",
+        "usb-drd1",
+        "usb-drd2"
+      ],
+      "model": "Mac16,7",
+      "soc": "t6040"
+    },
+    "j623": {
+      "aliases": [
+        "imac24-m4-2p"
+      ],
+      "board_id": null,
+      "extracted": {
+        "26.6.2": "09da3ad7b7bf45487178dbc5e6e39737cd17dddfebc6c3ef035d7d8c9becd88e",
+        "27.2": "521ba533583f3497627c11db8753ea105215c992753c7bb05d067f7589a21a33",
+        "27.3": "eb843d8d6ab66ec8a52d355cfa3f5935d26fb9d9c27d0ab94047c2d080aafd41"
+      },
+      "form_factor": "imac",
+      "glass_family": "t8132",
+      "live": {},
+      "model": "Mac16,2",
+      "soc": "t8132"
+    },
+    "j624": {
+      "aliases": [
+        "imac24-m4-4p"
+      ],
+      "board_id": null,
+      "extracted": {
+        "26.6.2": "6c3d5f8c022fb0911f862ac591ad1af8902d03626553bae73ccc208dabc73581",
+        "27.2": "252e44bf2e960dfef85b004a5aacf2c36191c4278538bf9c26156256bb8796b0",
+        "27.3": "cfb4cabb3aba47fd339e154d2cd76c2d9a158fc5870721d0493b1a14b6fc00ae"
+      },
+      "form_factor": "imac",
+      "glass_family": "t8132",
+      "live": {},
+      "model": "Mac16,3",
+      "soc": "t8132"
+    },
+    "j700": {
+      "aliases": [
+        "macbook-neo",
+        "neo"
+      ],
+      "board_id": 100,
+      "extracted": {
+        "27.2": "02bd690f1e80cd7811450cd4e826a0f62bab9b403e116b816db31ea19513fbb3",
+        "27.2.1": "02bd690f1e80cd7811450cd4e826a0f62bab9b403e116b816db31ea19513fbb3",
+        "27.3": "287601e4ea0928cb49e4c3e17abf584cc4d0028192cb24a479699e746a93e6d8"
+      },
+      "form_factor": "laptop",
+      "glass_family": "t8140",
+      "live": {
+        "26.6.2": "6b9271c1272e532ef571b92cd0ceb7e9775a60ad834af877ce7999eda038ae40",
+        "27.2": "526747f37834d41681b17cfbfd6b529bb62d2607905b577f4226f7dcc0a96e7a"
+      },
+      "live_nodes": [
+        "aic",
+        "dart-dcp",
+        "dart-disp0",
+        "dcp",
+        "gfx-asc",
+        "mtp",
+        "sgx",
+        "smc"
+      ],
+      "model": "Mac17,5",
+      "soc": "t8140"
+    },
+    "j704": {
+      "aliases": [
+        "mbp14-m5"
+      ],
+      "board_id": null,
+      "extracted": {
+        "26.6.2": "b28ae597460f2e0e1912520fc13795da1cb114ffb5b7b5b5e37209c616606036",
+        "27.2": "852b66409740723d5a736aeb94fc295bff1650c422eeeb21ea1473d757c138c0",
+        "27.3": "de72c3fbca94af8af26bd21467f6ba4299ad29bc0f8380aa72b52353120b0bc9"
+      },
+      "form_factor": "laptop",
+      "glass_family": "t8142",
+      "live": {},
+      "model": "Mac17,2",
+      "soc": "t8142"
+    },
+    "j713": {
+      "aliases": [
+        "mba13-m4"
+      ],
+      "board_id": 44,
+      "extracted": {
+        "26.6.2": "0e6ee659f52b2ef06ae7619798ec503fc43d20c2f8953e773970a4922cb52c3d",
+        "27.3": "c1962dc529adf152c920b0cfd25aa0f887b683d95f1a64e3fa73f2f1628c8286"
+      },
+      "form_factor": "laptop",
+      "glass_family": "t8132",
+      "live": {
+        "27.2": "209cca33e4548374d28eaf2da7c90a7c258f2cdbe355849f1f343140580143d9"
+      },
+      "live_nodes": [
+        "aic",
+        "dart-dcp",
+        "dart-disp0",
+        "dcp",
+        "gfx-asc",
+        "mtp",
+        "sgx",
+        "smc",
+        "usb-drd0",
+        "usb-drd1"
+      ],
+      "model": "Mac16,12",
+      "soc": "t8132"
+    },
+    "j714c": {
+      "board_id": null,
+      "extracted": {
+        "26.6.2": "d6a3972bfa89fa421fc1928ac8d33be356d581dba04f013cb41a341f0f80664f",
+        "27.2": "d662081d85012923324290c12f6839770999794d4d171be9f171f5787a456e58",
+        "27.3": "f9714d805f57561a93f0838d6a1e70e9087fc579567498fcb485cdde121db524"
+      },
+      "form_factor": "laptop",
+      "glass_family": "t6051",
+      "live": {},
+      "model": "Mac17,7",
+      "soc": "t6050"
+    },
+    "j714s": {
+      "aliases": [
+        "mbp14-m5pro"
+      ],
+      "board_id": 8,
+      "extracted": {
+        "26.6.2": "13a90a2c6af82de7f933676e24b9f85d16c90c98d550b767d688b97da6ac8710",
+        "27.3": "0ea303077c034abb62bd5890b3dbc3adf0c4017642cc12f3954f292da7ad94f8"
+      },
+      "form_factor": "laptop",
+      "glass_family": "t6050",
+      "live": {
+        "27.0": "06fbe05e31b5507cb7fa1bed59a151964f479becb2b467e32fcd3d2b57812520"
+      },
+      "live_nodes": [
+        "aic",
+        "dart-dcp",
+        "dart-disp0",
+        "dcp",
+        "gfx-asc",
+        "mtp",
+        "sgx",
+        "smc",
+        "usb-drd0",
+        "usb-drd1",
+        "usb-drd2"
+      ],
+      "model": "Mac17,9",
+      "soc": "t6050"
+    },
+    "j715": {
+      "aliases": [
+        "mba15-m4"
+      ],
+      "board_id": null,
+      "extracted": {
+        "26.6.2": "58dadbea4a656d7cf158ea51de549c3277ea0ea92d6c2053dcc4b978a33dbc4a",
+        "27.2": "62a9de723d687957a2aaff67654b0d5787d2e1581de4ac62633aeb036a422d6c",
+        "27.3": "e758ab3488b6a28444bb44f1ee99f681c0cc763366b086fa30561a76f59e2cfd"
+      },
+      "form_factor": "laptop",
+      "glass_family": "t8132",
+      "live": {},
+      "model": "Mac16,13",
+      "soc": "t8132"
+    },
+    "j716c": {
+      "board_id": 14,
+      "extracted": {
+        "26.6.2": "ba9a57a9a0bea36b44d20608db566c81a1ebaa50da6d5faca6b19976700160d4",
+        "27.3": "0e40167fd6bddca220030e2de1c6143e985b86155ef430b0202243562df753b1"
+      },
+      "form_factor": "laptop",
+      "glass_family": "t6051",
+      "live": {
+        "27.2": "3c08d04f4b84de66a33f93b267463a2b49245234c4f6cbdd22792bbd7843e8ee"
+      },
+      "live_nodes": [
+        "aic",
+        "dart-dcp",
+        "dart-disp0",
+        "dcp",
+        "gfx-asc",
+        "mtp",
+        "sgx",
+        "smc",
+        "usb-drd0",
+        "usb-drd1",
+        "usb-drd2"
+      ],
+      "model": "Mac17,6",
+      "soc": "t6050"
+    },
+    "j716s": {
+      "aliases": [
+        "mbp16-m5pro"
+      ],
+      "board_id": null,
+      "extracted": {
+        "26.6.2": "d5b2f039cd4db2c2673cebf55ac2df49b59b4104f4327eb6101730e9d4551c3f",
+        "27.2": "15f2f5a87e3950020beab1d893201a3dd649ea4ac82d8de36f3d0713a96ccb35",
+        "27.3": "e06d4915497bc96dc6232caae9f8ed0646d4b57faa560788b5e3e9e59948f43e"
+      },
+      "form_factor": "laptop",
+      "glass_family": "t6050",
+      "live": {},
+      "model": "Mac17,8",
+      "soc": "t6050"
+    },
+    "j773g": {
+      "aliases": [
+        "macmini-m4"
+      ],
+      "board_id": 42,
+      "extracted": {
+        "26.6.2": "0dd0d99d86512f819ecc79a8479d231b1b77a5fe447ee7a2200c362fad719b97",
+        "27.2": "cd19c0227f094b02bc1db5be10d980deb51278ddb240b30a7ccc1b856a3bf584",
+        "27.3": "68dc7a22f375a6191e5ffd171e5a4213b403aaf43e2ffe05e9b229278309c51a"
+      },
+      "form_factor": "desktop",
+      "glass_family": "t8132",
+      "live": {
+        "27.2": "57b1f3e29fecb958cd46189915b49307d8b491620cda5612cc5ee14a58dcbb11"
+      },
+      "live_nodes": [
+        "aic",
+        "dart-dcp",
+        "dart-disp0",
+        "dcp",
+        "gfx-asc",
+        "sgx",
+        "smc",
+        "usb-drd0",
+        "usb-drd1",
+        "usb-drd2",
+        "usb-drd3"
+      ],
+      "model": "Mac16,10",
+      "soc": "t8132"
+    },
+    "j773s": {
+      "aliases": [
+        "macmini-m4pro"
+      ],
+      "board_id": 2,
+      "extracted": {
+        "26.6.2": "ba94e6336af2021a693de6ad52be74e31587c8f0114ba7d00953d44657243d3f",
+        "27.2": "21e36fb45931ad218a27efcd03d38edaf857396d12b18dd82854892636479f0a",
+        "27.3": "5a9823ae710c54806012eeacd712f3bfbf89b698c454e845adf71ad88da39194"
+      },
+      "form_factor": "desktop",
+      "glass_family": "t6040",
+      "live": {
+        "26.6.2": "3ef2dfe679b54ea70c7ed38b1a883deb009de31c0252dd18a4488839ae9e3200"
+      },
+      "live_nodes": [
+        "aic",
+        "gfx-asc",
+        "sgx",
+        "smc",
+        "usb-drd0",
+        "usb-drd1",
+        "usb-drd2",
+        "usb-drd3"
+      ],
+      "model": "Mac16,11",
+      "soc": "t6040"
+    },
+    "j775c": {
+      "board_id": null,
+      "extracted": {
+        "27.2": "4430d8767b09f38aa24ae0db9c00bb9f427b19ceaa6608d38479fbc9b01bed36",
+        "27.3": "95976c635cdd8d0b07ee48aa8bffc8c8383d51ca1ec34ceb93040687ed7df69c"
+      },
+      "form_factor": "desktop",
+      "glass_family": "t6051",
+      "live": {},
+      "model": "Mac17,14",
+      "soc": "t6050"
+    },
+    "j775d": {
+      "aliases": [
+        "macstudio-m5ultra"
+      ],
+      "board_id": null,
+      "extracted": {
+        "27.2": "c1e7e3f298cac15509c34cb0886166593a928bd9ea360ffd28b80196134a0d5d",
+        "27.3": "d8160e677ff503faaf7b16112b475b3d0e668cb5b073b42c98380c53a28a4e70"
+      },
+      "form_factor": "desktop",
+      "glass_family": "t6050",
+      "live": {},
+      "model": "Mac17,15",
+      "soc": "t6050"
+    },
+    "j804": {
+      "aliases": [
+        "mbp14-m6"
+      ],
+      "board_id": 34,
+      "extracted": {
+        "27.2": "66039db62069fc7e6984097eaecdf24b945d7e341f5c5b6c90e7f1f1dcff3f2f",
+        "27.3": "8c3e3a40089cb6bea55611afaf88cd3b08b16abe0314e62c4eb663dc888d35f8"
+      },
+      "form_factor": "laptop",
+      "glass_family": "t8152",
+      "live": {
+        "27.2": "c3f17bc3a0820bdd71bec91c2a479ea529a1dec23d0eba5ae2b467e5f0ae6f54"
+      },
+      "live_nodes": [
+        "aic",
+        "dart-dcp",
+        "dart-disp0",
+        "dcp",
+        "gfx-asc",
+        "mtp",
+        "sgx",
+        "smc",
+        "usb-drd0",
+        "usb-drd1",
+        "usb-drd3"
+      ],
+      "model": "Mac18,1",
+      "soc": "t8152"
+    },
+    "j813": {
+      "aliases": [
+        "mba13-m5"
+      ],
+      "board_id": 36,
+      "extracted": {
+        "26.6.2": "fd340f4c2d09f66f83b64e4d506f25c7b86f59fa61b61232db5ae4d4bc8e5d1a",
+        "27.2": "20a4d5450e2a9a38f2beee140574e01d9db17abe5faeb5fc2668b9ca67101714",
+        "27.3": "5de704d914e7f54d4bbd404e169e08afd6aa403ff83e80d4af7c72acff5d23cd"
+      },
+      "form_factor": "laptop",
+      "glass_family": "t8142",
+      "live": {
+        "26.5.1": "2c50555d64072ce39f0138079ac01c864d3e6571c951ccbf737bfa7b6d5e777c",
+        "27.0": "3f43f80d9726ebd2b06fbe3d9d9e6c20f7179b5d7fc5037c8ebbc692261c1d59",
+        "27.2": "5573a839470b3c5fb8198c79657f8f36ef9d6d8e22f39b82571760c118ff6b62"
+      },
+      "live_nodes": [
+        "aic",
+        "dart-dcp",
+        "dart-disp0",
+        "dcp",
+        "gfx-asc",
+        "mtp",
+        "sgx",
+        "smc",
+        "usb-drd0",
+        "usb-drd1"
+      ],
+      "model": "Mac17,3",
+      "soc": "t8142"
+    },
+    "j815": {
+      "aliases": [
+        "mba15-m5"
+      ],
+      "board_id": 38,
+      "extracted": {
+        "26.6.2": "ac70f8199962f43577d5fe0e15eaa788f951216a320347867cfe80cb40fc4506",
+        "27.2": "472e8062f1225a1f4cb14be257333ceb73afdec9044a4d032472f80a452efb6e",
+        "27.3": "4c6c574618aa2691d68e4db5cbcc066f7d2bd7a695c2adafdd5a40bd92f30250"
+      },
+      "form_factor": "laptop",
+      "glass_family": "t8142",
+      "live": {
+        "27.2": "b56608eeab72dc8ee66d46c8b6e6694b4b7ac7b8ccadf7ddc46778da34b9f72a"
+      },
+      "live_nodes": [
+        "aic",
+        "dart-dcp",
+        "dart-disp0",
+        "dcp",
+        "gfx-asc",
+        "mtp",
+        "sgx",
+        "smc",
+        "usb-drd0",
+        "usb-drd1"
+      ],
+      "model": "Mac17,4",
+      "soc": "t8142"
+    },
+    "j833ct": {
+      "board_id": null,
+      "extracted": {
+        "27.2": "074ac7433d24bfd879318ea0d5a1f4b96cfd4f5f1087da41fe0288635b8a4af4",
+        "27.3": "69cdfabcb8da299e40d9be83ae19b3909222f68eea2b1276bcb7697eda99be09"
+      },
+      "live": {},
+      "model": "Mac18,2",
+      "soc": "t8152"
+    },
+    "j873g": {
+      "aliases": [
+        "j873",
+        "macmini-m6"
+      ],
+      "board_id": 36,
+      "extracted": {
+        "27.2": "71d8ee64dcb70e8037848bf327d13f7280a41629abe0c556d8838c285aa9ccb3",
+        "27.3": "39b3ec132cdb4a85cd4144ac421fb1cbf7b2021195a5d78a490e77fbc222975c"
+      },
+      "form_factor": "desktop",
+      "glass_family": "t8152",
+      "live": {
+        "27.0": "744e6f334f9fdc0f345a9d52a4cc5dcc05e52885a478494d0785bba8b0451357",
+        "27.2": "f5fe954fb0d36b7d07a9724a3e3655f9573ae3dc593c34003096ff7556140f70"
+      },
+      "live_nodes": [
+        "aic",
+        "dart-dcp",
+        "dart-disp0",
+        "dcp",
+        "gfx-asc",
+        "sgx",
+        "smc",
+        "usb-drd0",
+        "usb-drd1",
+        "usb-drd2",
+        "usb-drd3"
+      ],
+      "model": "Mac18,5",
+      "soc": "t8152"
+    },
+    "j873s": {
+      "aliases": [
+        "macmini-m5pro"
+      ],
+      "board_id": 2,
+      "extracted": {
+        "27.2": "32ddc0de3809ec1dd089d97ce5b6cdc368d550d7f62032f28167d5e63c3a0434",
+        "27.3": "14d26e8eaddd2f504e42e78479d55b71ba305043ea915665d26fd7b7e7ef4e11"
+      },
+      "form_factor": "desktop",
+      "glass_family": "t6050",
+      "live": {
+        "27.2": "7e0974a4b2c246fc1a88122e5020de200f4407d5a165f0d9b17252bdef9cdd3c"
+      },
+      "live_nodes": [
+        "aic",
+        "gfx-asc",
+        "sgx",
+        "smc",
+        "usb-drd0",
+        "usb-drd1",
+        "usb-drd2",
+        "usb-drd3"
+      ],
+      "model": "Mac17,16",
+      "soc": "t6050"
+    },
+    "k114c": {
+      "board_id": null,
+      "extracted": {
+        "27.2": "6d0a26c3ffe2a21b09e99a355c964e644ecbfae233aba740e34da03449dbaf4f",
+        "27.3": "7cf779bc0a9efc10707513c412df144c49c13f5390219fe79699dbaa236a9363"
+      },
+      "live": {},
+      "model": "Mac17,11",
+      "soc": "t6050"
+    },
+    "k114s": {
+      "board_id": 20,
+      "extracted": {
+        "27.2.1": "a041d052020c52d1076cbd06b4ad0ea18c8a7c56db3dbdd637781e357162e510",
+        "27.3": "98f26fde8f1ed4635f9e50716d17809e22d90371de1bd81c0ff7b6da093331db"
+      },
+      "live": {
+        "27.2": "1cb1d2938790cfe904408bc998469f3ab7a9f178b55e2c901705578aec408df0"
+      },
+      "live_nodes": [
+        "aic",
+        "dart-dcp",
+        "dart-disp0",
+        "dcp",
+        "gfx-asc",
+        "mtp",
+        "sgx",
+        "smc",
+        "usb-drd0",
+        "usb-drd1",
+        "usb-drd2"
+      ],
+      "model": "Mac17,13",
+      "soc": "t6050"
+    },
+    "k116c": {
+      "board_id": null,
+      "extracted": {
+        "27.2": "2dc1620b43b706b4e39c88febf13b45ad19b5a07a698114a90e2d6a991707be9",
+        "27.3": "4704a19b126f6a2c656dc277754b07851f511e789ad356013ed0bed5e807e19b"
+      },
+      "live": {},
+      "model": "Mac17,10",
+      "soc": "t6050"
+    },
+    "k116s": {
+      "board_id": 22,
+      "extracted": {
+        "27.3": "cfcb3718c5a679ab21f10d9520d08771d509979c83cd524ac38038bd72cdf59c"
+      },
+      "live": {
+        "27.2": "3f8aad9edbbe3df6cb741a09a01d9924f605c5f28e1ea5c6eb687ae7d722769f"
+      },
+      "live_nodes": [
+        "aic",
+        "dart-dcp",
+        "dart-disp0",
+        "dcp",
+        "gfx-asc",
+        "mtp",
+        "sgx",
+        "smc",
+        "usb-drd0",
+        "usb-drd1",
+        "usb-drd2"
+      ],
+      "model": "Mac17,12",
+      "soc": "t6050"
+    },
+    "t485": {
+      "board_id": null,
+      "extracted": {
+        "11.0.1": "bdfd959d40a685ca2e193b0dac4535ed8b290a17dbce9134224b16ae6102ca75"
+      },
+      "live": {},
+      "model": null,
+      "soc": "t8027"
+    }
+  }
+}
