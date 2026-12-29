@@ -18,25 +18,33 @@ def require_fan_release(console, serial, manual=False):
     """Reconcile ownership intervals even when a warm start has no wake message."""
     episodes = 0
     active = False
-    previous = None
     cooldown = False
     cold_polls = []
-    for seq, mode, hot, left, right in re.findall(
-            rb"\[CSM-POWER\] seq=(\d+) [^\r\n]*?fan=(\d+) hot=(\d+) "
-            rb"[^\r\n]*?rpm=(\d+),(\d+) ", serial):
+    samples = [tuple(map(int, row)) for row in re.findall(
+        rb"\[CSM-POWER\] seq=(\d+) [^\r\n]*?fan=(\d+) hot=(\d+) "
+        rb"[^\r\n]*?rpm=(\d+),(\d+) max=(\d+),(\d+) ", serial)]
+    for i, (seq, mode, hot, left, right, max_left, max_right) in enumerate(samples):
         # Aura can verify a cooldown immediately. The next poll may acquire
         # again without publishing automatic mode between the two writes.
-        stopped = left == right == b"0"
-        acquiring = mode == b"0" and int(hot) >= (740 if stopped else 750)
-        if mode == b"1" or (cooldown and acquiring):
+        stopped = left == right == 0
+        acquiring = mode == 0 and hot >= (740 if stopped else 750)
+        # A temperature rebound while relocking may instead end in auto.
+        auto_next = i + 1 < len(samples) and samples[i + 1][1] == 1
+        if mode == 1 or (cooldown and acquiring and not auto_next):
             active = False
-        if not active and (mode == b"2" or acquiring):
+        if not active and (mode == 2 or acquiring):
             episodes += 1
             active = True
             if stopped:
-                cold_polls.append(int(seq))
-        cooldown = previous == b"2" and mode == b"0" and 0 < int(hot) <= 650
-        previous = mode
+                cold_polls.append(seq)
+        # A brief dip below target during ramp is not a cooldown. The last
+        # boost heartbeat may precede the cool interval after dense logging.
+        cooldown = False
+        if i and mode == 0 and 0 < hot <= 650:
+            prev_seq, prev_mode, prev_hot = samples[i - 1][:3]
+            cooldown = (prev_mode == 2 and (prev_hot <= 650 or
+                        (seq >= 180 and seq > prev_seq + 2)) and
+                        left * 10 >= max_left * 8 > 0 and right * 10 >= max_right * 8 > 0)
     wakes = re.findall(rb"HV: CSM wake system poll=(\d+) ", console)
     require(cold_polls == [2 * int(poll) for poll in wakes], "missing or mismatched fan wake")
     last = max(console.rfind(marker) for marker in (
