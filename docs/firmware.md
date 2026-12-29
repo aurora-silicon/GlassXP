@@ -17,7 +17,7 @@ GlassXP carries the NT protocol headers, display and radio adapters, and GPU sub
 - **Target lock (J516c only)**: Requires explicit `--target` selection and rejects any target other than `j516c` (`t6031`, `board_id = 0x46`, `Mac15,9`), validated against `targets/j516c/target.json` and `targets/adt.json`.
 - **Pinned public sources**:
   - Mu (`aurora-silicon/mu`): `f868b59b1eaf0139c66b9bb896fa5cf1a0cae5de` (exported via `git archive` by `firmware/volatile.py`).
-  - Aura EL2 (`aurora-silicon/aura`, paired SMC/cooling reference): `a9c625686aff9030ed83c064e77932f8947e27eb` with [SMC build and release instructions](https://github.com/aurora-silicon/aura/blob/a9c625686aff9030ed83c064e77932f8947e27eb/docs/windows-csm-smc.md).
+  - Aura EL2 (`aurora-silicon/aura`, paired SMC/cooling reference): `04149b730ff4ec393541b5bcbbbebb3ef9db1e79` with [SMC build and release instructions](https://github.com/aurora-silicon/aura/blob/04149b730ff4ec393541b5bcbbbebb3ef9db1e79/docs/windows-csm-smc.md).
 - **All five internal storage (`ANS`) flags forced OFF**:
   - `BLD_*_NTASI_ENABLE_ANS = FALSE` (`ans`)
   - `BLD_*_NTASI_ANS_PUBLISH_ACPI = FALSE` (`ans-acpi`)
@@ -128,7 +128,7 @@ Every layer handling `3072 MiB` (`0xC0000000` bytes = `6,291,456` sectors) was a
 | `AuroraCsmBios.c` `INT 13h AH=48h` | **Bug**: hardcoded `Cyl=1024, Heads=16, Spt=63` (504 MiB) with valid-CHS flag `0x0002`, contradicting `AH=08h` (`128/63` or MBR `255/63`) on `3072 MiB` disks. | Patched `AH=48h` to use `BiosResolveDriveEx` / `BiosComputeHddChs` and report matching `Cyls`, `Heads`, `Spt`, and 64-bit `TotalSecs`. |
 | `AuroraCsmBios.c` `INT 13h AH=42h/43h` | `Lba * SectorSize` lacked pre-multiply range check against `DiskSize / SectorSize`. | Added `Lba >= DiskSize / SectorSize` and subtraction-safe `Total64 > DiskSize - ByteOff`. |
 | `AuroraCsmStorage.c` PIIX3 IDE (`8086:7010`) | `BuildIdentifyHdd` sets `Lba28 = 6,291,456` (limit `128 GiB`), `LBA48 W[100..103] = 6,291,456`, `IdeGeometry = 6241/16/63`; PIO & BM-DMA use `CSM_U64` byte offsets. | Verified 64-bit safe; no patch needed. |
-| Aura EL2 `hv_xfer.c` & host `xfer.py` (`a9c62568`) | `OPEN_BLK` returns 64-bit `SIZE_LO/SIZE_HI`; `PREAD` uses 64-bit `FOFF_LO/FOFF_HI` and `os.pread(fd, to_read, foff)` without `max_stream_bytes` cap. | Verified 64-bit safe; no Aura change needed. |
+| Aura EL2 `hv_xfer.c` & host `xfer.py` (`04149b73`) | `OPEN_BLK` returns 64-bit `SIZE_LO/SIZE_HI`; `PREAD` uses 64-bit `FOFF_LO/FOFF_HI` and `os.pread(fd, to_read, foff)` without `max_stream_bytes` cap. | Verified 64-bit safe; no Aura change needed. |
 
 **Sizing conclusion**: `3072 MiB` is safe across all layers with the fixes above, fits installed Windows 2000 Pro SP4 or Windows XP Pro SP3 with NTFS headroom, stays below 1024 translated BIOS cylinders (`780/128/63` or `391/255/63`), and stays below 28-bit LBA (`128 GiB`).
 
@@ -195,7 +195,7 @@ The DHCP packet filter remains active for the duration of the boot.
 
 ### 3.6 SMC, Cooling & Input
 
-- **SMC & cooling**: Reuses Mu’s `restart-power.patch` and `patch_cooling.py` read-only (4-tier graduated hysteretic workload guard, 4 °C zero-RPM margin, 4 ms telemetry-loss fail-safe floor, `CpuSleep` timer loop, guaranteed `CloseLegacyPower` on every terminal exit, `|` latch, 1.1 s `PowerRepublish`). Zero SMC writes from UEFI or x86. Pair with Aura `a9c62568` with `CSM_SMC=1 CSM_BOOST=1` for supervised heavy runs.
+- **SMC & cooling**: Reuses Mu’s `restart-power.patch` and `patch_cooling.py` read-only (4-tier graduated hysteretic workload guard, 4 °C zero-RPM margin, 4 ms telemetry-loss fail-safe floor, `CpuSleep` timer loop, guaranteed `CloseLegacyPower` on every terminal exit, `|` latch, 1.1 s `PowerRepublish`). Zero SMC writes from UEFI or x86. Pair with Aura `04149b73` with `CSM_SMC=1 CSM_BOOST=1` for supervised heavy runs.
 - **Input**: i8042 PS/2 keyboard (`PNP0303`) and mouse (`PNP0F13`). Apple `tpmtfw-j516c.bin` (`80468` bytes over HvXfer): validated strictly when present (fails closed on wrong size or read error); when absent (unless `--require-trackpad-fw` is set), skips `AuroraMtpHwInit` cleanly without probing ESP (`H->MtpReady = FALSE`, `GXP_CAP_TRACKPAD = 0`). NT5 `i8042prt.sys` negotiates IntelliMouse (`MouseId = 3`), delivering native PS/2 wheel packets while suppressing `G9TP` accumulation.
 
 ### 3.7 Wi-Fi, Offline PCnet & AGX
