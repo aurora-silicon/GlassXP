@@ -14,21 +14,6 @@ def require(condition, message):
         raise SystemExit(message)
 
 
-def relock_time_floor(samples, auto_index, console):
-    """Bound a delayed confirmation using the last timestamped Aura poll."""
-    end = samples[auto_index][0]
-    phases = re.finditer(rb"\[\s*(\d+\.\d+)\]\s+HV: CSM wake \w+ poll=(\d+) ", console)
-    anchor = next((m for m in reversed(list(phases)) if 2 * int(m[2]) < end), None)
-    if anchor is None:
-        # Without a clock anchor, require evidence through the nominal
-        # two-second cadence rather than accepting an earlier release.
-        return end - samples[0][0]
-    start = 2 * int(anchor[2])
-    # NT polls after an unknown policy in 1.05 s instead of 2 s.
-    fast = sum(start <= seq < end and mode == 0 for seq, mode, *_ in samples)
-    return float(anchor[1]) + end - start - 0.95 * fast
-
-
 def require_fan_release(console, serial, manual=False):
     """Reconcile ownership intervals even when a warm start has no wake message."""
     episodes = 0
@@ -40,8 +25,8 @@ def require_fan_release(console, serial, manual=False):
         rb"[^\r\n]*?rpm=(\d+),(\d+) max=(\d+),(\d+) ", serial)]
     takeover = b"HV: CSM fan boost ended by SMC"
     verified = b"HV: CSM fan release verified"
-    releases = list(re.finditer(rb"(?:\[\s*(\d+\.\d+)\]\s+)?" + verified, console))
     last_control = max((i for i, row in enumerate(samples) if row[1] != 1), default=-1)
+    last_boost = max((i for i, row in enumerate(samples) if row[1] == 2), default=-1)
     if takeover in console:
         require(console.count(takeover) == 1 and console.partition(takeover)[2].count(verified) == 1,
                 "missing final fan release")
@@ -57,11 +42,11 @@ def require_fan_release(console, serial, manual=False):
             # return to auto looks identical to delayed release readback.
             auto_next = i + 1 < len(samples) and samples[i + 1][1] == 1
             if auto_next and not (i == last_control and takeover in console):
-                # Require positive timing evidence for the delayed relock.
-                # A truncated console may end at the first cooldown instead.
-                stamp = releases[episodes - 1][1] if episodes <= len(releases) else None
-                require(stamp and float(stamp) >= relock_time_floor(samples, i + 1, console),
-                        "missing delayed fan release")
+                # No timestamp distinguishes delayed readback from an
+                # earlier release followed by a truncated takeover. Aura
+                # cannot boost again after takeover, so require that proof.
+                require(last_boost > i,
+                        "cannot distinguish delayed relock from truncated takeover")
             else:
                 active = False
         if not active and (mode == 2 or acquiring):
@@ -83,7 +68,7 @@ def require_fan_release(console, serial, manual=False):
         b"HV: CSM wake system", b"HV: CSM wake manual", takeover))
     if manual or last >= 0 or b"fan=2 " in serial:
         require(episodes > 0, "missing serial fan ownership evidence")
-    require(len(releases) == episodes, "missing final fan release")
+    require(console.count(verified) == episodes, "missing final fan release")
     if episodes:
         require(console.rfind(verified) > last, "missing final fan release")
     return bool(episodes)
