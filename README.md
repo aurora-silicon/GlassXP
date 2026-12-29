@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/glassxp-logo.png" alt="GlassXP waving window in Aurora colors" width="112" />
+<img src="docs/assets/glassxp-luna.png" alt="GlassXP waving window in orange, coral, violet and blue" width="112" />
 
 # GlassXP
 
