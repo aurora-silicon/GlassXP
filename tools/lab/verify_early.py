@@ -18,21 +18,25 @@ def require_fan_release(console, serial, manual=False):
     """Reconcile ownership intervals even when a warm start has no wake message."""
     episodes = 0
     active = False
+    previous = None
+    cooldown = False
     cold_polls = []
     for seq, mode, hot, left, right in re.findall(
             rb"\[CSM-POWER\] seq=(\d+) [^\r\n]*?fan=(\d+) hot=(\d+) "
             rb"[^\r\n]*?rpm=(\d+),(\d+) ", serial):
-        # Automatic mode ends an interval. An unknown mode during ramp,
-        # cooldown or partial takeover is still part of the same interval.
-        if mode == b"1":
+        # Aura can verify a cooldown immediately. The next poll may acquire
+        # again without publishing automatic mode between the two writes.
+        stopped = left == right == b"0"
+        acquiring = mode == b"0" and int(hot) >= (740 if stopped else 750)
+        if mode == b"1" or (cooldown and acquiring):
             active = False
-        elif not active:
-            stopped = left == right == b"0"
-            if mode == b"2" or (mode == b"0" and int(hot) >= (740 if stopped else 750)):
-                episodes += 1
-                active = True
-                if stopped:
-                    cold_polls.append(int(seq))
+        if not active and (mode == b"2" or acquiring):
+            episodes += 1
+            active = True
+            if stopped:
+                cold_polls.append(int(seq))
+        cooldown = previous == b"2" and mode == b"0" and 0 < int(hot) <= 650
+        previous = mode
     wakes = re.findall(rb"HV: CSM wake system poll=(\d+) ", console)
     require(cold_polls == [2 * int(poll) for poll in wakes], "missing or mismatched fan wake")
     last = max(console.rfind(marker) for marker in (
