@@ -169,7 +169,7 @@ Omitting the board leaves it unknown. A [new port](docs/devices.md#add-a-board-o
 | [tools/media/](tools/media/) | [Media selection](docs/media.md) and [offline import audits](tools/media/README.md) |
 | [tools/lab/](tools/lab/) | [Desktop procedure](tools/lab/README.md), [SMP probes](tools/lab/smp.md), [disk staging](tools/lab/smp_stage.md) and [game tests](tools/lab/game.md) |
 | [tools/benchmarks/](tools/benchmarks/) | [Software acquisition](tools/benchmarks/README.md) and [Archive.org references](docs/references.md) |
-| [docs/](docs/) | [XP x64 bring-up](docs/xp64.md), [J516c evidence and known issues](docs/j516c.md) |
+| [docs/](docs/) | [XP x64 bring-up](docs/xp64.md), [J516c evidence and known issues](docs/j516c.md), [Windows 2000 Setup on the host harness](docs/win2000-host.md) |
 | [Makefile](Makefile) and [AGENTS.md](AGENTS.md) | Build targets and rules for contributing to the unified driver stack |
 
 ## Related work
